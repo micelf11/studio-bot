@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441524,
+ "offset": 325441525,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -29,7 +29,29 @@
     "dm": "היי! 😊 הנה הקישור למגרדת שום ידנית:\nhttps://s.click.aliexpress.com/e/_c4Sh1krX\n\nמוזמנים לעקוב לעוד מציאות 🙌",
     "linktree": "מגרדת שום ידנית – שווה הצצה! 🛍️"
    },
-   "jobs": {},
+   "jobs": {
+    "instagram": {
+     "status": "done",
+     "at": "2026-11-28T15:38:57+00:00",
+     "done_at": "2026-11-28T15:39:26+00:00",
+     "url": "https://www.instagram.com/reel/DgSmKJKuQxy/",
+     "error": ""
+    },
+    "telegram": {
+     "status": "done",
+     "at": "2026-11-28T15:38:57+00:00",
+     "done_at": "2026-11-28T15:39:27+00:00",
+     "url": "https://t.me/bestaliexpressil/183",
+     "error": ""
+    },
+    "whatsapp": {
+     "status": "done",
+     "at": "2026-11-28T15:38:57+00:00",
+     "done_at": "2026-11-28T15:39:28+00:00",
+     "url": "",
+     "error": ""
+    }
+   },
    "published": {},
    "video_file_id": "BAACAgQAAxkDAAMeawr0dc0Mp16KIQfvtKOp9_x-pNcAAtEhAALnw1lQmVeFVpn3HeA9BA",
    "source_video": {
@@ -41,7 +63,7 @@
  "drafts": {
   "5065070761": {
    "video": null,
-   "text": "18:00 היום"
+   "text": "18:00 היום\nכבר שלחתי לפני הוא כבר מתוזמן ל18:15."
   }
  },
  "waiting_time": {
