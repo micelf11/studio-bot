@@ -264,6 +264,10 @@ class CloudBot(bot.StudioBot):
     def __init__(self, app_module):
         super().__init__(app_module)
         self.offset = STATE.get("offset", 0)
+        # half-finished conversations survive the switch to the next run (they live in the saved state)
+        self.drafts = STATE.setdefault("drafts", {})
+        self.waiting_time = STATE.setdefault("waiting_time", {})
+        self.waiting_edit = STATE.setdefault("waiting_edit", {})
 
     def handle(self, u: dict):
         super().handle(u)

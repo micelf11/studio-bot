@@ -111,6 +111,7 @@ class StudioBot:
         self.app = app_module
         self.drafts: dict[str, dict] = {}   # chat_id -> {"video": {...}, "text": str}
         self.waiting_time: dict[str, str] = {}  # chat_id -> post_id waiting for a time
+        self.waiting_edit: dict[str, dict] = {}  # chat_id -> {"pid", "channel"} waiting for new text
         self.offset = 0
         self.running = False
 
@@ -192,14 +193,17 @@ class StudioBot:
         if text == "/cancel":
             self.drafts.pop(chat_id, None)
             self.waiting_time.pop(chat_id, None)
-            return self.say(chat_id, "🗑️ הטיוטה בוטלה")
+            self.waiting_edit.pop(chat_id, None)
+            return self.say(chat_id, "🗑️ בוטל")
         if text == "/posts":
             return self.list_scheduled(chat_id)
 
         if chat_id in self.waiting_time and parse_time(text):
             return self.schedule(chat_id, self.waiting_time.pop(chat_id), parse_time(text))
 
-        vid = msg.get("video") or (msg.get("document") if str((msg.get("document") or {}).get("mime_type", "")).startswith("video/") else None)
+        vid = msg.get("video")
+        if chat_id in self.waiting_edit and text and not vid:
+            return self.apply_edit(chat_id, msg.get("text") or msg.get("caption") or "") or (msg.get("document") if str((msg.get("document") or {}).get("mime_type", "")).startswith("video/") else None)
         draft = self.drafts.setdefault(chat_id, {"video": None, "text": ""})
         if vid:
             draft["video"] = vid
@@ -275,14 +279,39 @@ class StudioBot:
                              files={"video": ("preview.mp4", f, "video/mp4")})
         if hasattr(self.app, "on_preview_sent"):  # cloud: keep Telegram's copy of the finished video
             self.app.on_preview_sent(pid, sent)
+        self.send_actions(chat_id, meta, at)
+
+    def send_actions(self, chat_id: str, meta: dict, at: datetime | None = None):
+        import publish
+        sid = self.short_id(meta["id"])
         buttons = [[{"text": "📤 פרסם עכשיו", "callback_data": f"now:{sid}"},
                     {"text": "⏰ תזמן", "callback_data": f"ask:{sid}"}],
+                   [{"text": "✏️ ערוך טקסט טלגרם", "callback_data": f"edt:{sid}"},
+                    {"text": "✏️ ערוך אינסטגרם", "callback_data": f"edi:{sid}"}],
                    [{"text": "❌ בטל ומחק", "callback_data": f"del:{sid}"}]]
         if at:
             buttons.insert(0, [{"text": f"✅ פרסם {fmt_time(at)}", "callback_data": f"at:{sid}:{int(at.timestamp())}"}])
         ig = meta["captions"].get("instagram", "")
-        self.say(chat_id, f"👆 זה התצוגה המקדימה (טלגרם).\n📸 באינסטגרם: <i>{publish.html.escape(ig)}</i>\n\n"
+        self.say(chat_id, f"👆 זה הטקסט לטלגרם ולוואטסאפ.\n📸 באינסטגרם: <i>{publish.html.escape(ig)}</i>\n\n"
                           "מה לעשות?", buttons)
+
+    def apply_edit(self, chat_id: str, new_text: str):
+        import publish
+        req = self.waiting_edit.pop(chat_id)
+        pid, channel = req["pid"], req["channel"]
+        with self.app._meta_lock:
+            meta = self.app.load_meta(pid)
+            if any(meta["jobs"].get(ch, {}).get("status") in ("running", "done") for ch in
+                   (("telegram", "whatsapp") if channel == "telegram" else ("instagram",))):
+                return self.say(chat_id, "⚠️ הטקסט הזה כבר פורסם, אי אפשר לשנות אותו")
+            if channel == "telegram":  # one text for the channel and the WhatsApp group
+                meta["captions"]["telegram"] = meta["captions"]["whatsapp"] = new_text.strip()
+            else:
+                meta["captions"]["instagram"] = new_text.strip()
+            self.app.save_meta(meta)
+        shown = publish.to_telegram_html(new_text.strip()) if channel == "telegram" else publish.html.escape(new_text)
+        self.say(chat_id, "✅ עודכן. כך זה ייראה:\n\n" + shown)
+        self.send_actions(chat_id, meta)
 
     # ------------------------------------------------------------ buttons
     def on_button(self, q: dict):
@@ -304,6 +333,14 @@ class StudioBot:
             self.schedule(chat_id, pid, datetime.now(TZ))
         elif action == "at":
             self.schedule(chat_id, pid, datetime.fromtimestamp(int(extra), TZ))
+        elif action in ("edt", "edi"):
+            channel = "telegram" if action == "edt" else "instagram"
+            current = self.app.load_meta(pid)["captions"].get(channel, "")
+            self.waiting_edit[chat_id] = {"pid": pid, "channel": channel}
+            # the current text as a plain message: long-press -> copy, change, send back
+            self.call("sendMessage", data={"chat_id": chat_id, "text": current or "(ריק)"})
+            hint = " כוכביות *כך* = הדגשה." if channel == "telegram" else ""
+            self.say(chat_id, f"✏️ זה הטקסט הנוכחי. העתק אותו, תקן ושלח לי את הנוסח החדש.{hint}\n/cancel לביטול")
         elif action == "ask":
             self.waiting_time[chat_id] = pid
             self.say(chat_id, "⏰ מתי לפרסם? שלח שעה, למשל <code>20:30</code> או <code>מחר 09:00</code>")
@@ -314,7 +351,8 @@ class StudioBot:
                     if meta["jobs"][ch].get("status") == "scheduled":
                         meta["jobs"].pop(ch)
                 self.app.save_meta(meta)
-            self.say(chat_id, "🛑 התזמון בוטל. הפוסט נשמר בכלי, אפשר לפרסם אותו משם")
+            self.say(chat_id, "🛑 התזמון בוטל.")
+            self.send_actions(chat_id, self.app.load_meta(pid))
         elif action == "del":
             meta = self.app.load_meta(pid)
             if any(j.get("status") in ("running", "done") for j in meta["jobs"].values()):
