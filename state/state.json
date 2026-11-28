@@ -1,7 +1,43 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441517,
- "posts": {},
+ "offset": 325441518,
+ "posts": {
+  "20261128-173409": {
+   "id": "20261128-173409",
+   "created": "2026-11-28T15:34:12+00:00",
+   "form": {
+    "name": "מגרדת שום ידנית",
+    "hook": "✨ מגרדת שום ידנית – שווה הצצה!",
+    "benefits": "מכשיר לחיתוך וקיצוץ מזון בלחיצה ידנית\nמתאים לשום\nצ'ילי ותבלינים\nכלי רב-תכליתי למטבח",
+    "description": "",
+    "price": "",
+    "link": "https://s.click.aliexpress.com/e/_c4Sh1krX",
+    "sub1": "POV: סלט בפחות מ10 שניות",
+    "sub1_pos": "top",
+    "sub1_start": "0",
+    "sub1_end": "5",
+    "sub2": "לקבלת קישור הגיבו \"אני\"👇🏽",
+    "sub2_pos": "bottom",
+    "sub2_start": "6",
+    "sub2_end": "10"
+   },
+   "source": "telegram",
+   "captions": {
+    "instagram": "לקבלת קישור הגיבו \"אני\"",
+    "telegram": "*✨ מגרדת שום ידנית – שווה הצצה!*\n\n✅ מכשיר לחיתוך וקיצוץ מזון בלחיצה ידנית\n✅ מתאים לשום\n✅ צ'ילי ותבלינים\n✅ כלי רב-תכליתי למטבח\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c4Sh1krX",
+    "whatsapp": "*✨ מגרדת שום ידנית – שווה הצצה!*\n\n✅ מכשיר לחיתוך וקיצוץ מזון בלחיצה ידנית\n✅ מתאים לשום\n✅ צ'ילי ותבלינים\n✅ כלי רב-תכליתי למטבח\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c4Sh1krX",
+    "dm": "היי! 😊 הנה הקישור למגרדת שום ידנית:\nhttps://s.click.aliexpress.com/e/_c4Sh1krX\n\nמוזמנים לעקוב לעוד מציאות 🙌",
+    "linktree": "מגרדת שום ידנית – שווה הצצה! 🛍️"
+   },
+   "jobs": {},
+   "published": {},
+   "video_file_id": "BAACAgQAAxkDAAMeawr0dc0Mp16KIQfvtKOp9_x-pNcAAtEhAALnw1lQmVeFVpn3HeA9BA",
+   "source_video": {
+    "file_id": "BAACAgQAAxkBAAMcawr0bIpEroUtLwUsD3yU3zXYs9oAAokeAAJGpVhQtScGsMnPOSM9BA",
+    "ext": ".mp4"
+   }
+  }
+ },
  "drafts": {},
  "waiting_time": {},
  "waiting_edit": {
