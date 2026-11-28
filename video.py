@@ -2,6 +2,7 @@
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 
@@ -146,7 +147,11 @@ def load_font(path: str, size: int):
     return font
 
 
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍⬀-⯿]")
+
+
 def render_text_png(text: str, video_w: int, style: dict, out_path: str) -> str:
+    text = re.sub(r"\s{2,}", " ", EMOJI_RE.sub("", text)).strip()  # fonts have no emoji: they'd show as boxes
     font_size = max(18, int(video_w * float(style.get("size", 0.06))))
     font = load_font(resolve_font(style.get("font", "")), font_size)
     max_w = int(video_w * 0.86)

@@ -51,6 +51,24 @@ def extract_product_id(url: str) -> str | None:
     m = re.search(r"/item/(\d+)\.html", url) or re.search(r"[?&]productIds?=(\d+)", url)
     if m:
         return m.group(1)
+    # follow short links hop by hop, reading only the redirect headers (pages are often blocked for servers)
+    current, last_id = url, None
+    for _ in range(10):
+        try:
+            r = requests.get(current, headers=UA, timeout=15, allow_redirects=False)
+        except requests.RequestException as e:
+            print(f"[aliexpress] redirect lookup failed: {e}", flush=True)
+            break
+        loc = r.headers.get("Location", "")
+        # the LAST product page address wins: earlier hops can carry an internal id of the same product
+        m = re.search(r"/item/(\d+)\.html", loc)
+        if m:
+            last_id = m.group(1)
+        if not loc or r.status_code not in (301, 302, 303, 307, 308):
+            break
+        current = requests.compat.urljoin(current, loc)
+    if last_id:
+        return last_id
     try:
         r = requests.get(url, headers=UA, timeout=15, allow_redirects=True)
         for candidate in [r.url, *[h.headers.get("Location", "") for h in r.history], r.text[:200000]]:
@@ -115,8 +133,13 @@ def process_url(cfg: dict, url: str) -> dict:
     if pid:
         try:
             info = product_details(cfg, pid)
-        except AliExpressError:
+            if not info:
+                print(f"[aliexpress] no details returned for product {pid}", flush=True)
+        except AliExpressError as e:
+            print(f"[aliexpress] product details failed for {pid}: {e}", flush=True)
             info = {}
+    else:
+        print(f"[aliexpress] could not find the product id in {url[:60]}", flush=True)
     link = generate_link(cfg, canonical)
     import autotext  # local import: keeps this module usable on its own
     return {"link": link, "product_id": pid, **{k: v for k, v in info.items() if k != "promotion_link"},

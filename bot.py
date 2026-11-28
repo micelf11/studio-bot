@@ -23,7 +23,9 @@ API = "https://api.telegram.org/bot{token}/{method}"
 FILE_URL = "https://api.telegram.org/file/bot{token}/{path}"
 MAX_DOWNLOAD = 20 * 1024 * 1024  # Bot API download limit
 URL_RE = re.compile(r"https?://\S+")
-TIME_RE = re.compile(r"^\s*(?:(היום|מחר)\s+)?(?:(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\s+)?(\d{1,2}):(\d{2})\s*$")
+TIME_RE = re.compile(  # "20:30", "מחר 9:00", "28/11 18:15", "28.11 בשעה 18:15", "היום ב-20:30", "⏰ 20:30"
+    r"^\s*(?:⏰\s*)?(?:(היום|מחר)\s*)?(?:(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\s*)?(?:בשעה\s*|ב-?\s*)?"
+    r"(\d{1,2})[:.](\d{2})\s*$")
 POS_WORDS = {"למעלה": "top", "באמצע": "middle", "אמצע": "middle", "למטה": "bottom"}
 DEFAULT_POS = ["top", "bottom", "middle", "top"]
 
