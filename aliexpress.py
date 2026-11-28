@@ -10,7 +10,13 @@ import time
 import requests
 
 API_URL = "https://api-sg.aliexpress.com/sync"
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+# Present as an Israeli shopper: from servers abroad (e.g. GitHub's, in the US) AliExpress otherwise sends
+# short links to a generic US page instead of the product.
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/130.0 Safari/537.36",
+      "Accept-Language": "he-IL,he;q=0.9",
+      "Cookie": "aep_usuc_f=site=isr&c_tp=ILS&region=IL&b_locale=iw_IL; intl_locale=iw_IL; "
+                "xman_us_f=x_locale=iw_IL&x_l=0&x_c_chg=1&acs_rt="}
 
 
 class AliExpressError(Exception):

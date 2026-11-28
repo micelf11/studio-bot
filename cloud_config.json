@@ -4,7 +4,7 @@
     "telegram": "*{hook}*\n\n{benefits}\n\n{description}\n\n*להזמנה* 👇👇\n{link}",
     "whatsapp": "*{hook}*\n\n{benefits}\n\n{description}\n\n*להזמנה* 👇👇\n{link}",
     "dm": "היי! 😊 הנה הקישור ל{name}:\n{link}\n\nמוזמנים לעקוב לעוד מציאות 🙌",
-    "linktree": "{name} 🛍️"
+    "linktree": "{hook_plain} 🛍️"
   },
   "keyword": "אני",
   "bullet": "✅",

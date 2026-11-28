@@ -37,6 +37,8 @@ def build_values(form: dict, bullet: str) -> dict:
         **custom,  # any extra {placeholder} the user defined in a template
         "name": form.get("name", "").strip(),
         "hook": form.get("hook", "").strip(),
+        # the hook without its leading emoji (for titles that end with their own icon, e.g. Linktree)
+        "hook_plain": re.sub(r"^[^\w\"'(]+", "", form.get("hook", "").strip()).strip(),
         "description": form.get("description", "").strip(),
         "benefits": "\n".join(f"{bullet} {b}" for b in benefits),
         "price": form.get("price", "").strip(),
