@@ -52,7 +52,23 @@ def _call(cfg: dict, method: str, **biz) -> dict:
     return resp.get("result", {})
 
 
+INTERNAL_OFFSET = 2 ** 51  # AliExpress internal item ids (3256...) = product id (1005...) + 2^51
+
+
+def normalize_id(pid: str | None) -> str | None:
+    """Turn an internal item id (served to visitors outside some countries) into the product id."""
+    if pid and pid.isdigit():
+        n = int(pid)
+        if n > INTERNAL_OFFSET and str(n - INTERNAL_OFFSET).startswith("1005"):
+            return str(n - INTERNAL_OFFSET)
+    return pid
+
+
 def extract_product_id(url: str) -> str | None:
+    return normalize_id(_extract_product_id(url))
+
+
+def _extract_product_id(url: str) -> str | None:
     """Find the product id in a link; follows short links (s.click / a.aliexpress)."""
     m = re.search(r"/item/(\d+)\.html", url) or re.search(r"[?&]productIds?=(\d+)", url)
     if m:
