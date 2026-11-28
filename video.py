@@ -54,13 +54,14 @@ def video_size(path: str, ffprobe: str) -> tuple[int, int]:
     return w, h
 
 
-def _wrap(text: str, font, max_w: int) -> list[str]:
+def _wrap(text: str, font, max_w: int, measure=None) -> list[str]:
+    measure = measure or font.getlength
     lines = []
     for para in text.splitlines() or [""]:
         cur = ""
         for word in para.split():
             trial = f"{cur} {word}".strip()
-            if cur and font.getlength(get_display(trial)) > max_w:
+            if cur and measure(get_display(trial)) > max_w:
                 lines.append(cur)
                 cur = word
             else:
@@ -147,20 +148,63 @@ def load_font(path: str, size: int):
     return font
 
 
-EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍⬀-⯿]")
+EMOJI_CHAR = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿⌀-⏿]")
+EMOJI_FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "emoji", "NotoColorEmoji.ttf")
+_emoji_cache: dict = {}
+
+
+def _clean_emoji(text: str) -> str:
+    """Simplify emoji to single characters: skin tones, joiners and variation marks need a text shaper we don't have."""
+    text = re.sub("[\U0001F3FB-\U0001F3FF️︎]", "", text)   # 👇🏽 -> 👇
+    text = re.sub("‍.", "", text)                                # 👨‍👩‍👧 -> 👨
+    return text
+
+
+def _emoji_image(ch: str, size: int):
+    """A color emoji as an RGBA image `size` px tall (None if no emoji font / no glyph)."""
+    key = (ch, size)
+    if key not in _emoji_cache:
+        img = None
+        if os.path.exists(EMOJI_FONT):
+            try:
+                ef = ImageFont.truetype(EMOJI_FONT, 109)  # this bitmap font only exists at size 109
+                canvas = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+                ImageDraw.Draw(canvas).text((10, 10), ch, font=ef, embedded_color=True)
+                box = canvas.getbbox()
+                if box:
+                    glyph = canvas.crop(box)
+                    img = glyph.resize((max(1, round(glyph.width * size / glyph.height)), size), Image.LANCZOS)
+            except OSError:
+                img = None
+        _emoji_cache[key] = img
+    return _emoji_cache[key]
 
 
 def render_text_png(text: str, video_w: int, style: dict, out_path: str) -> str:
-    text = re.sub(r"\s{2,}", " ", EMOJI_RE.sub("", text)).strip()  # fonts have no emoji: they'd show as boxes
     font_size = max(18, int(video_w * float(style.get("size", 0.06))))
     font = load_font(resolve_font(style.get("font", "")), font_size)
+    emoji_px = int(font_size * 0.95)
+    text = _clean_emoji(text)
+    # emoji we can't draw would show as empty boxes: drop them
+    text = EMOJI_CHAR.sub(lambda m: m.group(0) if _emoji_image(m.group(0), emoji_px) else "", text)
+    text = re.sub(r"\s{2,}", " ", text).strip()
+
+    def measure(s: str) -> float:
+        total = 0.0
+        for run in re.split(f"({EMOJI_CHAR.pattern})", s):
+            if not run:
+                continue
+            total += _emoji_image(run, emoji_px).width + font_size * 0.08 if EMOJI_CHAR.fullmatch(run) \
+                else font.getlength(run)
+        return total
+
     max_w = int(video_w * 0.86)
-    lines = _wrap(text, font, max_w)
-    visual = [get_display(l) for l in lines]
+    lines = _wrap(text, font, max_w, measure)
+    visual = [get_display(l, base_dir="R") for l in lines]  # Hebrew subtitles: right-to-left even if they start in English
     asc, desc = font.getmetrics()
     line_h = int((asc + desc) * 1.15)
     pad_x, pad_y = int(font_size * 0.6), int(font_size * 0.35)
-    text_w = int(max(font.getlength(v) for v in visual))
+    text_w = int(max(measure(v) for v in visual))
     img_w, img_h = text_w + 2 * pad_x, line_h * len(visual) + 2 * pad_y
 
     img = Image.new("RGBA", (img_w, img_h), (0, 0, 0, 0))
@@ -173,9 +217,18 @@ def render_text_png(text: str, video_w: int, style: dict, out_path: str) -> str:
     color = style.get("color", "#FFFFFF")
     stroke = max(1, font_size // 14) if alpha < 80 else 0
     for i, v in enumerate(visual):
-        x = (img_w - font.getlength(v)) / 2
-        d.text((x, pad_y + i * line_h), v, font=font, fill=color,
-               stroke_width=stroke, stroke_fill="#000000")
+        x = (img_w - measure(v)) / 2
+        y = pad_y + i * line_h
+        for run in re.split(f"({EMOJI_CHAR.pattern})", v):
+            if not run:
+                continue
+            if EMOJI_CHAR.fullmatch(run):
+                em = _emoji_image(run, emoji_px)
+                img.alpha_composite(em, (int(x + font_size * 0.04), int(y + (asc + desc - emoji_px) / 2)))
+                x += em.width + font_size * 0.08
+            else:
+                d.text((x, y), run, font=font, fill=color, stroke_width=stroke, stroke_fill="#000000")
+                x += font.getlength(run)
     img.save(out_path)
     return out_path
 

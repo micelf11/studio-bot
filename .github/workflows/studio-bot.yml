@@ -27,6 +27,8 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: pip install -q -r requirements.txt
+      - name: Color emoji font for subtitles (Noto Color Emoji)
+        run: mkdir -p emoji && curl -sSfL --retry 3 -o emoji/NotoColorEmoji.ttf https://raw.githubusercontent.com/googlefonts/noto-emoji/main/2D/fonts/NotoColorEmoji.ttf || echo "emoji font unavailable - subtitles will skip emoji"
       - name: Start the next run (keeps the bot always on)
         run: gh workflow run studio-bot.yml --repo "$GITHUB_REPOSITORY" --ref main
         env:
