@@ -146,6 +146,21 @@ def create_post_from(save_video, ext: str, form: dict, source: str = "telegram")
     return meta
 
 
+def reburn_post(post_id: str, save_video, ext: str) -> dict:
+    """Make the video again from the raw clip (after the subtitles were edited)."""
+    cfg, meta = load_config(), load_meta(post_id)
+    folder = post_dir(post_id)
+    os.makedirs(folder, exist_ok=True)
+    src, final = os.path.join(folder, "original" + ext), os.path.join(folder, "final.mp4")
+    form = meta["form"]
+    subs = [{"text": form.get(f"sub{i}", ""), "position": form.get(f"sub{i}_pos", "top"),
+             "start": form.get(f"sub{i}_start", ""), "end": form.get(f"sub{i}_end", "")} for i in range(1, 5)]
+    save_video(src)
+    video.burn_subtitles(src, final, subs, cfg["subtitle_style"], cfg)
+    video.shrink_to(final, 19 * 1024 * 1024, cfg)
+    return meta  # the new preview's file_id is stored by on_preview_sent
+
+
 def on_preview_sent(post_id: str, sent_message: dict) -> None:
     file_id = (sent_message.get("video") or sent_message.get("document") or {}).get("file_id", "")
     with _meta_lock:

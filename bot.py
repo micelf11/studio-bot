@@ -27,7 +27,22 @@ TIME_RE = re.compile(  # "20:30", "מחר 9:00", "28/11 18:15", "28.11 בשעה 
     r"^\s*(?:⏰\s*)?(?:(היום|מחר)\s*)?(?:(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\s*)?(?:בשעה\s*|ב-?\s*)?"
     r"(\d{1,2})[:.](\d{2})\s*$")
 POS_WORDS = {"למעלה": "top", "באמצע": "middle", "אמצע": "middle", "למטה": "bottom"}
+POS_NAMES = {"top": "למעלה", "middle": "באמצע", "bottom": "למטה"}
 DEFAULT_POS = ["top", "bottom", "middle", "top"]
+CHANNELS_ALL = ("instagram", "telegram", "whatsapp")
+
+
+def format_subs(form: dict) -> str:
+    """Subtitles back in the same format they are typed in, so they can be copied, fixed and resent."""
+    lines = []
+    for i in range(1, 5):
+        text = (form.get(f"sub{i}") or "").strip()
+        if not text:
+            continue
+        start, end = form.get(f"sub{i}_start") or "", form.get(f"sub{i}_end") or ""
+        timing = f" {start}-{end}" if (start or end) else ""
+        lines.append(f"{text} | {POS_NAMES.get(form.get(f'sub{i}_pos'), 'למעלה')}{timing}")
+    return "\n".join(lines)
 
 HELP = (
     "👋 שלח לי סרטון, ובכיתוב שלו (או בהודעה מיד אחריו):\n\n"
@@ -37,7 +52,8 @@ HELP = (
     "   ומיקום: <code>הקישור בתגובות | למטה 2-</code>\n"
     "3️⃣ שעת פרסום (לא חובה): <code>20:30</code> או <code>מחר 09:00</code> או <code>28/11 18:00</code>\n\n"
     "אני אכין את הסרטון והטקסטים ואשלח לך תצוגה מקדימה לאישור.\n"
-    "/posts – פוסטים מתוזמנים   /cancel – ביטול טיוטה"
+    "בתצוגה המקדימה אפשר לערוך הכול: טקסט טלגרם, אינסטגרם, כתוביות, לינקטרי ושעה.\n\n"
+    "/posts – פוסטים שממתינים לפרסום (לחיצה = עריכה)\n/cancel – ביטול טיוטה או עריכה"
 )
 
 
@@ -257,7 +273,24 @@ class StudioBot:
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             return self.say(chat_id, f"❌ שגיאה בהכנת הסרטון:\n{e}")
+        with self.app._meta_lock:  # keep the raw clip's Telegram id: editing subtitles re-makes the video from it
+            meta = self.app.load_meta(meta["id"])
+            meta["source_video"] = {"file_id": vid["file_id"], "ext": ext}
+            self.app.save_meta(meta)
         self.send_preview(chat_id, meta, parsed["at"])
+
+    def rebuild_video(self, chat_id: str, pid: str):
+        meta = self.app.load_meta(pid)
+        src = meta.get("source_video")
+        if not src:
+            return self.say(chat_id, "⚠️ לפוסט הזה אין סרטון מקור שמור. מחק אותו ושלח שוב את הסרטון")
+        self.say(chat_id, "⏳ צורב את הכתוביות מחדש…")
+        try:
+            meta = self.app.reburn_post(pid, lambda p: self.download(src["file_id"], p), src["ext"])
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            return self.say(chat_id, f"❌ שגיאה בצריבת הכתוביות:\n{e}")
+        self.send_preview(chat_id, meta, None)
 
     def short_id(self, pid: str) -> str:
         """Telegram button data is limited to 64 bytes; the timestamp part of the id is unique enough."""
@@ -283,34 +316,61 @@ class StudioBot:
             self.app.on_preview_sent(pid, sent)
         self.send_actions(chat_id, meta, at)
 
+    def scheduled_at(self, meta: dict) -> datetime | None:
+        ats = [j["at"] for j in meta["jobs"].values() if j.get("status") == "scheduled" and j.get("at")]
+        return self.app.parse_iso(min(ats)) if ats else None
+
     def send_actions(self, chat_id: str, meta: dict, at: datetime | None = None):
         import publish
         sid = self.short_id(meta["id"])
-        buttons = [[{"text": "📤 פרסם עכשיו", "callback_data": f"now:{sid}"},
-                    {"text": "⏰ תזמן", "callback_data": f"ask:{sid}"}],
-                   [{"text": "✏️ ערוך טקסט טלגרם", "callback_data": f"edt:{sid}"},
-                    {"text": "✏️ ערוך אינסטגרם", "callback_data": f"edi:{sid}"}],
-                   [{"text": "❌ בטל ומחק", "callback_data": f"del:{sid}"}]]
-        if at:
-            buttons.insert(0, [{"text": f"✅ פרסם {fmt_time(at)}", "callback_data": f"at:{sid}:{int(at.timestamp())}"}])
-        ig = meta["captions"].get("instagram", "")
-        self.say(chat_id, f"👆 זה הטקסט לטלגרם ולוואטסאפ.\n📸 באינסטגרם: <i>{publish.html.escape(ig)}</i>\n\n"
-                          "מה לעשות?", buttons)
+        sched = self.scheduled_at(meta)
+        if sched:
+            buttons = [[{"text": "📤 פרסם עכשיו", "callback_data": f"now:{sid}"},
+                        {"text": "⏰ שנה שעה", "callback_data": f"ask:{sid}"}],
+                       [{"text": "🛑 בטל תזמון", "callback_data": f"unsch:{sid}"}]]
+        else:
+            buttons = [[{"text": "📤 פרסם עכשיו", "callback_data": f"now:{sid}"},
+                        {"text": "⏰ תזמן", "callback_data": f"ask:{sid}"}]]
+            if at:
+                buttons.insert(0, [{"text": f"✅ פרסם {fmt_time(at)}",
+                                    "callback_data": f"at:{sid}:{int(at.timestamp())}"}])
+        buttons += [[{"text": "✏️ טקסט טלגרם", "callback_data": f"edt:{sid}"},
+                     {"text": "✏️ אינסטגרם", "callback_data": f"edi:{sid}"}],
+                    [{"text": "✏️ כתוביות", "callback_data": f"eds:{sid}"},
+                     {"text": "✏️ לינקטרי", "callback_data": f"edl:{sid}"}],
+                    [{"text": "❌ בטל ומחק", "callback_data": f"del:{sid}"}]]
+        esc = publish.html.escape
+        status = f"⏰ מתוזמן ל{fmt_time(sched)}\n" if sched else ""
+        self.say(chat_id, f"{status}👆 הסרטון והטקסט לטלגרם ולוואטסאפ.\n"
+                          f"📸 אינסטגרם: <i>{esc(meta['captions'].get('instagram', ''))}</i>\n"
+                          f"🌳 לינקטרי: <i>{esc(meta['captions'].get('linktree', ''))}</i>\n\nמה לעשות?", buttons)
 
     def apply_edit(self, chat_id: str, new_text: str):
         import publish
         req = self.waiting_edit.pop(chat_id)
         pid, channel = req["pid"], req["channel"]
+        affected = {"telegram": ("telegram", "whatsapp"), "instagram": ("instagram",),
+                    "subs": CHANNELS_ALL, "linktree": ()}[channel]
         with self.app._meta_lock:
             meta = self.app.load_meta(pid)
-            if any(meta["jobs"].get(ch, {}).get("status") in ("running", "done") for ch in
-                   (("telegram", "whatsapp") if channel == "telegram" else ("instagram",))):
-                return self.say(chat_id, "⚠️ הטקסט הזה כבר פורסם, אי אפשר לשנות אותו")
+            if any(meta["jobs"].get(ch, {}).get("status") in ("running", "done") for ch in affected):
+                return self.say(chat_id, "⚠️ זה כבר פורסם, אי אפשר לשנות")
             if channel == "telegram":  # one text for the channel and the WhatsApp group
                 meta["captions"]["telegram"] = meta["captions"]["whatsapp"] = new_text.strip()
+            elif channel == "subs":
+                for i in range(1, 5):
+                    for suffix in ("", "_pos", "_start", "_end"):
+                        meta["form"].pop(f"sub{i}{suffix}", None)
+                if new_text.strip() not in ("-", "ללא", "בלי", "אין"):
+                    for i, s in enumerate(parse_message(new_text)["subs"], start=1):
+                        meta["form"].update({f"sub{i}": s["text"], f"sub{i}_pos": s["position"],
+                                             f"sub{i}_start": s["start"], f"sub{i}_end": s["end"]})
             else:
-                meta["captions"]["instagram"] = new_text.strip()
+                meta["captions"][channel] = new_text.strip()
             self.app.save_meta(meta)
+        if channel == "subs":  # the video itself has to be made again
+            threading.Thread(target=self.rebuild_video, args=(chat_id, pid), daemon=True, name="build-post").start()
+            return
         shown = publish.to_telegram_html(new_text.strip()) if channel == "telegram" else publish.html.escape(new_text)
         self.say(chat_id, "✅ עודכן. כך זה ייראה:\n\n" + shown)
         self.send_actions(chat_id, meta)
@@ -343,6 +403,20 @@ class StudioBot:
             self.call("sendMessage", data={"chat_id": chat_id, "text": current or "(ריק)"})
             hint = " כוכביות *כך* = הדגשה." if channel == "telegram" else ""
             self.say(chat_id, f"✏️ זה הטקסט הנוכחי. העתק אותו, תקן ושלח לי את הנוסח החדש.{hint}\n/cancel לביטול")
+        elif action == "eds":
+            current = format_subs(self.app.load_meta(pid)["form"])
+            self.waiting_edit[chat_id] = {"pid": pid, "channel": "subs"}
+            self.call("sendMessage", data={"chat_id": chat_id, "text": current or "(אין כתוביות)"})
+            self.say(chat_id, "✏️ אלה הכתוביות הנוכחיות, שורה לכל כתובית. העתק, תקן ושלח את כולן מחדש.\n"
+                              "דוגמה: <code>המוצר שכולם קונים | למעלה 0-3</code>\n"
+                              "לשלוח <code>ללא</code> = בלי כתוביות. /cancel לביטול")
+        elif action == "edl":
+            current = self.app.load_meta(pid)["captions"].get("linktree", "")
+            self.waiting_edit[chat_id] = {"pid": pid, "channel": "linktree"}
+            self.call("sendMessage", data={"chat_id": chat_id, "text": current or "(ריק)"})
+            self.say(chat_id, "✏️ זו כותרת הלינקטרי הנוכחית. שלח את הנוסח החדש. /cancel לביטול")
+        elif action == "opn":
+            self.send_actions(chat_id, self.app.load_meta(pid))
         elif action == "ask":
             self.waiting_time[chat_id] = pid
             self.say(chat_id, "⏰ מתי לפרסם? שלח שעה, למשל <code>20:30</code> או <code>מחר 09:00</code>")
@@ -369,21 +443,33 @@ class StudioBot:
         when = "עכשיו" if at <= datetime.now(TZ) + timedelta(minutes=1) else fmt_time(at)
         import publish
         lt = publish.html.escape(meta["captions"].get("linktree", ""))
+        sid = self.short_id(pid)
         self.say(chat_id, f"✅ יתפרסם {when}: אינסטגרם + טלגרם, ותקבל כאן את הפוסט לוואטסאפ.\n"
-                          f"אעדכן אותך כשכל ערוץ עולה.",
-                 [[{"text": "🛑 בטל תזמון", "callback_data": f"unsch:{self.short_id(pid)}"}]] if when != "עכשיו" else None)
+                          f"אעדכן אותך כשכל ערוץ עולה." + ("\nאפשר לערוך עד שהוא עולה (גם דרך /posts)."
+                                                          if when != "עכשיו" else ""),
+                 [[{"text": "✏️ עריכה", "callback_data": f"opn:{sid}"},
+                   {"text": "🛑 בטל תזמון", "callback_data": f"unsch:{sid}"}]] if when != "עכשיו" else None)
         self.say(chat_id, f"🌳 ללינקטרי:\n<b>כותרת:</b> {lt}\n<b>קישור:</b> {meta['form'].get('link', '')}\n\n"
                           f"פתח את Linktree ← Add ← הדבק")
 
     def list_scheduled(self, chat_id: str):
-        lines = []
-        for name in sorted(self.app.list_post_ids()):
+        """Posts not yet published: scheduled ones and drafts waiting for a decision. Each opens its menu."""
+        rows, lines = [], []
+        for name in sorted(self.app.list_post_ids(), reverse=True):
             try:
                 meta = self.app.load_meta(name)
             except Exception:  # noqa: BLE001
                 continue
-            ats = [j["at"] for j in meta["jobs"].values() if j.get("status") == "scheduled" and j.get("at")]
-            if ats:
-                at = self.app.parse_iso(min(ats))
-                lines.append(f"• {meta['form'].get('name', name)[:40]} – {fmt_time(at)}")
-        self.say(chat_id, "📅 מתוזמנים:\n" + "\n".join(lines) if lines else "אין פוסטים מתוזמנים")
+            statuses = [j.get("status") for j in meta["jobs"].values()]
+            if statuses and all(s in ("done", "running") for s in statuses):
+                continue  # already out
+            at = self.scheduled_at(meta)
+            title = meta["form"].get("name", name)[:30]
+            when = fmt_time(at) if at else ("⚠️ נכשל" if "error" in statuses else "טיוטה")
+            lines.append(f"• {title} – {when}")
+            rows.append([{"text": f"✏️ {title} ({when})", "callback_data": f"opn:{self.short_id(name)}"}])
+            if len(rows) >= 10:
+                break
+        if not rows:
+            return self.say(chat_id, "אין פוסטים שממתינים לפרסום")
+        self.say(chat_id, "📅 ממתינים לפרסום (לחץ לעריכה):\n" + "\n".join(lines), rows)
