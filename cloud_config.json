@@ -1,0 +1,25 @@
+{
+  "templates": {
+    "instagram": "לקבלת קישור הגיבו \"{keyword}\"",
+    "telegram": "*{hook}*\n\n{benefits}\n\n{description}\n\n*להזמנה* 👇👇\n{link}",
+    "whatsapp": "*{hook}*\n\n{benefits}\n\n{description}\n\n*להזמנה* 👇👇\n{link}",
+    "dm": "היי! 😊 הנה הקישור ל{name}:\n{link}\n\nמוזמנים לעקוב לעוד מציאות 🙌",
+    "linktree": "{name} 🛍️"
+  },
+  "keyword": "אני",
+  "bullet": "✅",
+  "subtitle_style": {
+    "font": "fonts/Heebo.ttf",
+    "size": 0.06,
+    "color": "#FFFFFF",
+    "bg": "#000000",
+    "bg_opacity": 0.65
+  },
+  "aliexpress": {
+    "currency": "ILS",
+    "language": "HE",
+    "ship_to": "IL"
+  },
+  "ffmpeg_path": "",
+  "ffprobe_path": ""
+}
