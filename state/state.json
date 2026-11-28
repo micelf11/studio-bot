@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441509,
+ "offset": 325441510,
  "posts": {
   "20261128-164931": {
    "id": "20261128-164931",
@@ -36,5 +36,10 @@
  },
  "drafts": {},
  "waiting_time": {},
- "waiting_edit": {}
+ "waiting_edit": {
+  "5065070761": {
+   "pid": "20261128-164931",
+   "channel": "telegram"
+  }
+ }
 }
