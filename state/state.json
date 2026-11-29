@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441557,
+ "offset": 325441558,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -86,7 +86,29 @@
     "dm": "היי! 😊 הנה הקישור לננו טייפ דו-צדדי ננו טייפ סרט דבק דו-צדדי:\nhttps://s.click.aliexpress.com/e/_c4ryA885\n\nמוזמנים לעקוב לעוד מציאות 🙌",
     "linktree": "סרט דבק דו צדדי 🔥"
    },
-   "jobs": {},
+   "jobs": {
+    "instagram": {
+     "status": "done",
+     "at": "2026-11-29T07:50:33+00:00",
+     "done_at": "2026-11-29T07:51:06+00:00",
+     "url": "https://www.instagram.com/reel/DgUVV9dMcA9/",
+     "error": ""
+    },
+    "telegram": {
+     "status": "done",
+     "at": "2026-11-29T07:50:33+00:00",
+     "done_at": "2026-11-29T07:51:07+00:00",
+     "url": "https://t.me/bestaliexpressil/184",
+     "error": ""
+    },
+    "whatsapp": {
+     "status": "done",
+     "at": "2026-11-29T07:50:33+00:00",
+     "done_at": "2026-11-29T07:51:08+00:00",
+     "url": "",
+     "error": ""
+    }
+   },
    "published": {},
    "video_file_id": "BAACAgQAAxkDAAM9awup96CAuQsXGbYa7LJ6eSQRoeIAAr0iAALnw1lQ9rvrNfLZJm49BA",
    "source_video": {
@@ -209,5 +231,6 @@
  "waiting_time": {
   "5065070761": "20261129-062755"
  },
- "waiting_edit": {}
+ "waiting_edit": {},
+ "waiting_pov": {}
 }
