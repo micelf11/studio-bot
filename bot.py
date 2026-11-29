@@ -257,7 +257,12 @@ class StudioBot:
             info = aliexpress.process_url(cfg["aliexpress"], parsed["link"])
         except Exception as e:  # noqa: BLE001
             return self.say(chat_id, f"❌ לא הצלחתי ליצור קישור שותפים:\n{e}\n\nשלח שוב את הסרטון והלינק")
-        form = {**(info.get("auto") or {}), "link": info["link"]}
+        auto = dict(info.get("auto") or {})
+        if hasattr(self.app, "ai_write"):  # cloud: natural Hebrew from an AI model; rule-based text is the fallback
+            ai = self.app.ai_write(info)
+            if ai:
+                auto.update(ai)
+        form = {**auto, "link": info["link"]}
         form.setdefault("name", (info.get("title") or "מוצר")[:60])
         for i, s in enumerate(parsed["subs"], start=1):
             form.update({f"sub{i}": s["text"], f"sub{i}_pos": s["position"],
@@ -276,8 +281,30 @@ class StudioBot:
         with self.app._meta_lock:  # keep the raw clip's Telegram id: editing subtitles re-makes the video from it
             meta = self.app.load_meta(meta["id"])
             meta["source_video"] = {"file_id": vid["file_id"], "ext": ext}
+            meta["product"] = {k: info.get(k) for k in ("product_id", "title", "category") if info.get(k)}
             self.app.save_meta(meta)
         self.send_preview(chat_id, meta, parsed["at"])
+
+    def rewrite(self, chat_id: str, pid: str):
+        """Ask the AI for a fresh hook/benefits/description and rebuild the texts from the templates."""
+        import publish
+        meta = self.app.load_meta(pid)
+        if any(j.get("status") in ("running", "done") for j in meta["jobs"].values()):
+            return self.say(chat_id, "⚠️ הפוסט כבר התחיל להתפרסם, אי אפשר לכתוב מחדש")
+        self.say(chat_id, "✍️ כותב טקסט חדש…")
+        ai = self.app.ai_write(meta.get("product") or {})
+        if not ai:
+            return self.say(chat_id, "⚠️ לא הצלחתי לכתוב כרגע. נסה שוב בעוד דקה, או ערוך ידנית")
+        with self.app._meta_lock:
+            meta = self.app.load_meta(pid)
+            meta["form"].update(ai)
+            fresh = self.app.make_captions(self.app.load_config(), meta["form"])
+            for key in ("telegram", "whatsapp", "linktree", "dm"):
+                if key in fresh:
+                    meta["captions"][key] = fresh[key]
+            self.app.save_meta(meta)
+        self.say(chat_id, "✅ הטקסט החדש:\n\n" + publish.to_telegram_html(meta["captions"].get("telegram", "")))
+        self.send_actions(chat_id, meta)
 
     def rebuild_video(self, chat_id: str, pid: str):
         meta = self.app.load_meta(pid)
@@ -334,6 +361,8 @@ class StudioBot:
             if at:
                 buttons.insert(0, [{"text": f"✅ פרסם {fmt_time(at)}",
                                     "callback_data": f"at:{sid}:{int(at.timestamp())}"}])
+        if hasattr(self.app, "ai_write") and meta.get("product"):
+            buttons.append([{"text": "🔄 כתוב את הטקסט מחדש", "callback_data": f"rew:{sid}"}])
         buttons += [[{"text": "✏️ טקסט טלגרם", "callback_data": f"edt:{sid}"},
                      {"text": "✏️ אינסטגרם", "callback_data": f"edi:{sid}"}],
                     [{"text": "✏️ כתוביות", "callback_data": f"eds:{sid}"},
@@ -417,6 +446,8 @@ class StudioBot:
             self.say(chat_id, "✏️ זו כותרת הלינקטרי הנוכחית. שלח את הנוסח החדש. /cancel לביטול")
         elif action == "opn":
             self.send_actions(chat_id, self.app.load_meta(pid))
+        elif action == "rew":
+            threading.Thread(target=self.rewrite, args=(chat_id, pid), daemon=True, name="build-post").start()
         elif action == "ask":
             self.waiting_time[chat_id] = pid
             self.say(chat_id, "⏰ מתי לפרסם? שלח שעה, למשל <code>20:30</code> או <code>מחר 09:00</code>")

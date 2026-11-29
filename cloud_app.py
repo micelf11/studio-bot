@@ -161,6 +161,20 @@ def reburn_post(post_id: str, save_video, ext: str) -> dict:
     return meta  # the new preview's file_id is stored by on_preview_sent
 
 
+def ai_write(info: dict) -> dict | None:
+    """Natural post text via GitHub Models (free, uses this workflow's token). None -> keep rule-based text."""
+    import ai_writer
+    import aliexpress
+    data = {"title": info.get("title"), "category": info.get("category")}
+    if info.get("product_id"):  # the English title helps the model understand machine-translated Hebrew
+        try:
+            en = aliexpress.product_details({**load_config()["aliexpress"], "language": "EN"}, info["product_id"])
+            data["title_en"] = en.get("title", "")
+        except Exception:  # noqa: BLE001
+            pass
+    return ai_writer.write(data)
+
+
 def on_preview_sent(post_id: str, sent_message: dict) -> None:
     file_id = (sent_message.get("video") or sent_message.get("document") or {}).get("file_id", "")
     with _meta_lock:

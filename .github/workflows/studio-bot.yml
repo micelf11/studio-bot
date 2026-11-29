@@ -12,6 +12,7 @@ concurrency:
 permissions:
   contents: write
   actions: write
+  models: read
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -37,6 +38,7 @@ jobs:
         run: python cloud_app.py
         env:
           RUN_MINUTES: "300"
+          GH_MODELS_TOKEN: ${{ github.token }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
