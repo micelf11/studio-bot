@@ -1,0 +1,21 @@
+name: diag
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        required: true
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -U yt-dlp && yt-dlp --version
+      - name: Try download
+        run: |
+          yt-dlp --no-playlist -f "best[ext=mp4]/best" -o reel.mp4 "${{ inputs.url }}" 2>&1 | tail -8 || true
+          if [ -f reel.mp4 ]; then echo "RESULT downloaded $(stat -c%s reel.mp4) bytes"; else echo "RESULT failed"; fi
