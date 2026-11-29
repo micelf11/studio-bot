@@ -23,9 +23,6 @@ API = "https://api.telegram.org/bot{token}/{method}"
 FILE_URL = "https://api.telegram.org/file/bot{token}/{path}"
 MAX_DOWNLOAD = 20 * 1024 * 1024  # Bot API download limit
 URL_RE = re.compile(r"https?://\S+")
-TIME_RE = re.compile(  # "20:30", "מחר 9:00", "28/11 18:15", "28.11 בשעה 18:15", "היום ב-20:30", "⏰ 20:30"
-    r"^\s*(?:⏰\s*)?(?:(היום|מחר)\s*)?(?:(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\s*)?(?:בשעה\s*|ב-?\s*)?"
-    r"(\d{1,2})[:.](\d{2})\s*$")
 POS_WORDS = {"למעלה": "top", "באמצע": "middle", "אמצע": "middle", "למטה": "bottom"}
 POS_NAMES = {"top": "למעלה", "middle": "באמצע", "bottom": "למטה"}
 DEFAULT_POS = ["top", "bottom", "middle", "top"]
@@ -62,24 +59,68 @@ class BotError(Exception):
     pass
 
 
+DAY_WORDS = {"היום": 0, "מחר": 1, "מחרתיים": 2}
+_DATE_TIME = re.compile(r"^(?:(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\s+)?(\d{1,2})[:.](\d{2})$")
+_TIME_DATE = re.compile(r"^(\d{1,2})[:.](\d{2})\s+(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?$")
+
+
+WEEKDAYS = {"ראשון": 6, "שני": 0, "שלישי": 1, "רביעי": 2, "חמישי": 3, "שישי": 4, "שבת": 5}  # Python weekday()
+
+
+def _normalize_time_text(text: str) -> tuple[str, str]:
+    """Strip filler words so 'מחר ה29.11 בשעה 09:40' -> ('מחר', '29.11 09:40'). Weekdays -> 'wd:<n>'."""
+    t = (text or "").replace("⏰", " ").replace(",", " ")
+    word = ""
+    m = re.search(r"(?<!\w)[בהל]?-?(מחרתיים|מחר|היום)(?!\w)", t)
+    if m:
+        word = m.group(1)
+        t = t[:m.start()] + " " + t[m.end():]
+    m = re.search(r"(?<!\w)(?:ב?יום\s+|ב)?(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)(?!\w)", t)
+    if m:
+        word = word or f"wd:{WEEKDAYS[m.group(1)]}"
+        t = t[:m.start()] + " " + t[m.end():]
+    t = re.sub(r"(?<!\w)(?:בשעה|שעה|ביום|בתאריך|תאריך|יום|ב-|ה-|ל-)(?!\w)", " ", t)
+    t = re.sub(r"(?<![\w.:/])[בהל]-?(?=\d)", "", t)  # ה29.11 / ב20:30 / ל-9:00
+    return word, re.sub(r"\s+", " ", t).strip()
+
+
+def looks_like_time(text: str) -> bool:
+    """A line that is only a date/time (even one we can't read) must never become a subtitle."""
+    _, rest = _normalize_time_text(text)
+    return bool(re.search(r"\d{1,2}[:.]\d{2}", rest)) and not re.search(r"[^\d\s:./]", rest)
+
+
 def parse_time(text: str, now: datetime | None = None) -> datetime | None:
-    m = TIME_RE.match(text or "")
-    if not m:
-        return None
-    word, day, month, year, hh, mm = m.groups()
+    word, rest = _normalize_time_text(text)
+    m = _DATE_TIME.match(rest)
+    if m:
+        day, month, year, hh, mm = m.groups()
+    else:
+        m2 = _TIME_DATE.match(rest)
+        if not m2:
+            return None
+        hh, mm, day, month, year = m2.groups()
     now = now or datetime.now(TZ)
     hh, mm = int(hh), int(mm)
     if not (0 <= hh < 24 and 0 <= mm < 60):
         return None
-    if day:
+    if day:  # an explicit date wins over "מחר"/"היום"
         y = int(year) + (2000 if year and len(year) == 2 else 0) if year else now.year
-        at = datetime(y, int(month), int(day), hh, mm, tzinfo=TZ)
-        if not year and at < now - timedelta(minutes=1):
+        try:
+            at = datetime(y, int(month), int(day), hh, mm, tzinfo=TZ)
+        except ValueError:
+            return None
+        if not year and at < now - timedelta(days=1):
             at = at.replace(year=y + 1)
     else:
         at = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
-        if word == "מחר":
-            at += timedelta(days=1)
+        if word.startswith("wd:"):  # "יום ראשון 09:40" -> the next Sunday (today if still ahead)
+            ahead = (int(word[3:]) - now.weekday()) % 7
+            at += timedelta(days=ahead)
+            if at < now - timedelta(minutes=1):
+                at += timedelta(days=7)
+        elif word:
+            at += timedelta(days=DAY_WORDS[word])
         elif at < now - timedelta(minutes=1):  # "20:30" that already passed today -> tomorrow
             at += timedelta(days=1)
     return at
@@ -102,7 +143,7 @@ INSTAGRAM_RE = re.compile(r"https?://(?:www\.)?(?:instagram\.com|instagr\.am)/(?
 
 def parse_message(text: str) -> dict:
     """-> {link, video_url, subs: [...], at: datetime|None}. video_url = an Instagram post/reel to download."""
-    out = {"link": "", "video_url": "", "subs": [], "at": None}
+    out = {"link": "", "video_url": "", "subs": [], "at": None, "bad_time": ""}
     for raw in (text or "").splitlines():
         line = raw.strip()
         if not line:
@@ -117,6 +158,9 @@ def parse_message(text: str) -> dict:
         at = parse_time(line)
         if at:
             out["at"] = at
+            continue
+        if looks_like_time(line):  # a date/time we couldn't read: never burn it onto the video
+            out["bad_time"] = line
             continue
         if len(out["subs"]) < 4:
             out["subs"].append(parse_subtitle(line, len(out["subs"])))
@@ -286,6 +330,9 @@ class StudioBot:
     # ------------------------------------------------------------ build + preview
     def build_post(self, chat_id: str, vid: dict, parsed: dict):
         self.say(chat_id, "⏳ מכין את הפוסט: יוצר קישור, כותב טקסטים וצורב כתוביות…")
+        if parsed.get("bad_time"):
+            self.say(chat_id, f"⚠️ לא הבנתי את שעת הפרסום \"{parsed['bad_time']}\", אז לא תזמנתי.\n"
+                              "אחרי התצוגה המקדימה לחץ ⏰ תזמן ושלח למשל <code>מחר 09:40</code>")
         cfg = self.app.load_config()
         try:
             import aliexpress
