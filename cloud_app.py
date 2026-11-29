@@ -162,7 +162,7 @@ def reburn_post(post_id: str, save_video, ext: str) -> dict:
 
 
 def ai_available() -> bool:
-    return False  # no AI service connected yet (GitHub Models was retired in July 2026)
+    return bool(env("GEMINI_API_KEY"))
 
 
 def ai_write(info: dict) -> dict | None:
