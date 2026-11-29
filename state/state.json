@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441565,
+ "offset": 325441566,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -200,7 +200,20 @@
     "dm": "היי! 😊 הנה הקישור לחותך עוגה מפריד משולש מתכוונן מכשיר פלדת אל-חלד:\nhttps://s.click.aliexpress.com/e/_c3UE2AzP\n\nמוזמנים לעקוב לעוד מציאות 🙌",
     "linktree": "חותך ופורס עוגה בצורת מושלמת🎂"
    },
-   "jobs": {},
+   "jobs": {
+    "instagram": {
+     "status": "scheduled",
+     "at": "2026-11-30T07:40:00+00:00"
+    },
+    "telegram": {
+     "status": "scheduled",
+     "at": "2026-11-30T07:40:00+00:00"
+    },
+    "whatsapp": {
+     "status": "scheduled",
+     "at": "2026-11-30T07:40:00+00:00"
+    }
+   },
    "published": {},
    "video_file_id": "BAACAgQAAxkDAAN2awu1XQABsbDh7vrP9RDIl4dNzK07AALUIgAC58NZUPeCG5GTnWt3PQQ",
    "source_video": {
