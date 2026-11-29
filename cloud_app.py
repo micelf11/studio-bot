@@ -165,8 +165,8 @@ def ai_available() -> bool:
     return bool(env("GEMINI_API_KEY"))
 
 
-def ai_write(info: dict) -> dict | None:
-    """Natural post text from an AI service. None -> keep rule-based text."""
+def ai_write(info: dict, video_path: str | None = None, want_subs: bool = False) -> dict | None:
+    """Natural post text from an AI service (+ comment word and POV lines). None -> keep rule-based text."""
     if not ai_available():
         return None
     import ai_writer
@@ -178,7 +178,7 @@ def ai_write(info: dict) -> dict | None:
             data["title_en"] = en.get("title", "")
         except Exception:  # noqa: BLE001
             pass
-    return ai_writer.write(data)
+    return ai_writer.write(data, video_path=video_path, want_subs=want_subs)
 
 
 def on_preview_sent(post_id: str, sent_message: dict) -> None:
@@ -303,6 +303,7 @@ class CloudBot(bot.StudioBot):
         self.drafts = STATE.setdefault("drafts", {})
         self.waiting_time = STATE.setdefault("waiting_time", {})
         self.waiting_edit = STATE.setdefault("waiting_edit", {})
+        self.waiting_pov = STATE.setdefault("waiting_pov", {})
 
     def handle(self, u: dict):
         super().handle(u)

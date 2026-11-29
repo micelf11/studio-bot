@@ -39,6 +39,12 @@ def find_tool(name: str, configured: str = "") -> str:
     raise FileNotFoundError(f"{name} לא נמצא. התקן FFmpeg או הגדר נתיב בהגדרות")
 
 
+def video_duration(path: str, ffprobe: str) -> float:
+    out = subprocess.run([ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True, creationflags=NO_WINDOW).stdout.strip()
+    return float(out or 0)
+
+
 def video_size(path: str, ffprobe: str) -> tuple[int, int]:
     out = subprocess.run(
         [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -258,8 +264,15 @@ def burn_subtitles(src: str, dst: str, subtitles: list[dict], style: dict, cfg: 
     """subtitles: [{'text', 'position': 'top'|'middle'|'bottom', 'start': sec|'', 'end': sec|''}]"""
     ffmpeg = find_tool("ffmpeg", cfg.get("ffmpeg_path", ""))
     ffprobe = find_tool("ffprobe", cfg.get("ffprobe_path", ""))
-    subs = [s for s in subtitles if s.get("text", "").strip()]
+    subs = [dict(s) for s in subtitles if s.get("text", "").strip()]
     w, _ = video_size(src, ffprobe)
+    if any("%" in str(s.get(k, "")) for s in subs for k in ("start", "end")):
+        dur = video_duration(src, ffprobe)
+        for s in subs:  # "75%" -> seconds of this video
+            for k in ("start", "end"):
+                v = str(s.get(k, "")).strip()
+                if v.endswith("%"):
+                    s[k] = f"{dur * float(v[:-1]) / 100:.2f}"
     for s in subs:  # validate timings before the slow encode
         enable_expr(s.get("start"), s.get("end"))
 

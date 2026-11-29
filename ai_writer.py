@@ -33,7 +33,8 @@ INSTRUCTIONS = """נתוני המוצר:
   "description": "משפט אחד קצר שמסביר למה זה שווה או למי זה מתאים, עד 90 תווים, עם אימוג'י אחד בסוף"
 }}
 דגשים: בדיוק 3 יתרונות, כל אחד עד 45 תווים, בלי אימוג'י ובלי סימן בתחילתו (יתווסף אוטומטית).
-דוגמה לסגנון של שורת מחץ: "🔥 המטען שכולם מדברים עליו" / "😍 הגאדג'ט שיחסוך לכם זמן במטבח"."""
+שורת המחץ חייבת להיות ספציפית למוצר הזה (להזכיר מה הוא עושה או את הבעיה שהוא פותר), לא משפט כללי.
+לסגנון בלבד, אסור להעתיק: "🔥 המטען שכולם מדברים עליו"."""
 
 
 def _clean(text, limit: int) -> str:
@@ -75,8 +76,23 @@ def pick_model(key: str) -> str | None:
     return None
 
 
-def write(info: dict, key: str | None = None, timeout: float = 40) -> dict | None:
-    """info: product fields (title, title_en, category). Returns {name, hook, benefits, description} or None."""
+SUBS_INSTRUCTIONS = """
+
+בנוסף, {seen}הוסף ל-JSON גם:
+  "keyword": "מילה אחת בעברית שקשורה למוצר או לסרטון, קלה להקלדה בתגובה (למשל: שום, סלט, מטען)",
+  "pov": ["POV: ...", "POV: ...", "POV: ...", "POV: ...", "POV: ..."]
+חמש אפשרויות שונות לכתובית שתופיע על הסרטון: כל אחת מתחילה ב-"POV: ", ממשיכה בטקסט קליל, קצר ומושך
+(עד 35 תווים) שקשור למה שרואים בסרטון, ומסתיימת באימוג'י אחד מתאים. בלי מרכאות."""
+
+MAX_INLINE_VIDEO = 15 * 1024 * 1024  # Gemini takes inline media up to ~20MB per request
+
+
+def write(info: dict, key: str | None = None, timeout: float = 90, video_path: str | None = None,
+          want_subs: bool = False) -> dict | None:
+    """info: product fields (title, title_en, category).
+
+    Returns {name, hook, benefits, description} (+ keyword and pov: [5 lines] when want_subs) or None.
+    With video_path, the model also watches the clip, so the POV lines match what is on screen."""
     key = (key or os.environ.get("GEMINI_API_KEY") or "").strip()
     if not key or not info.get("title"):
         return None
@@ -86,9 +102,19 @@ def write(info: dict, key: str | None = None, timeout: float = 40) -> dict | Non
     data = "\n".join(f"{label}: {info[k]}" for k, label in
                      (("title", "כותרת (בתרגום מכונה)"), ("title_en", "כותרת באנגלית"), ("category", "קטגוריה"))
                      if info.get(k))
+    parts = []
+    with_video = bool(video_path and os.path.exists(video_path) and os.path.getsize(video_path) <= MAX_INLINE_VIDEO)
+    if with_video:
+        import base64
+        with open(video_path, "rb") as f:
+            parts.append({"inline_data": {"mime_type": "video/mp4", "data": base64.b64encode(f.read()).decode()}})
+    prompt = INSTRUCTIONS.format(data=data)
+    if want_subs:
+        prompt += SUBS_INSTRUCTIONS.format(seen="אחרי שצפית בסרטון המצורף, " if with_video else "")
+    parts.append({"text": prompt})
     body = {
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
-        "contents": [{"role": "user", "parts": [{"text": INSTRUCTIONS.format(data=data)}]}],
+        "contents": [{"role": "user", "parts": parts}],
         "generationConfig": {"temperature": 0.9, "responseMimeType": "application/json"},
     }
     raw = ""
@@ -119,4 +145,15 @@ def write(info: dict, key: str | None = None, timeout: float = 40) -> dict | Non
     if not result["hook"] or len(benefits) < 2:
         print(f"[ai] unusable answer: {out}", flush=True)
         return None
+    if want_subs:
+        words = str(out.get("keyword") or "").replace('"', " ").split()
+        result["keyword"] = re.sub(r"[^\w-]", "", words[0])[:20] if words else ""
+        povs = []
+        for p in out.get("pov") or []:
+            p = _clean(p, 60)
+            if p and not p.upper().startswith("POV"):
+                p = "POV: " + p
+            if p and p not in povs:
+                povs.append(p)
+        result["pov"] = povs[:5]
     return result

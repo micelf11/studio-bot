@@ -29,6 +29,17 @@ DEFAULT_POS = ["top", "bottom", "middle", "top"]
 CHANNELS_ALL = ("instagram", "telegram", "whatsapp")
 
 
+def publish_escape(text: str) -> str:
+    import html
+    return html.escape(text or "", quote=False)
+
+
+def fallback_povs(name: str) -> list[str]:
+    """Top-subtitle ideas when the AI isn't available."""
+    return [f"POV: מצאת את {name} 😍", "POV: הגאדג'ט שלא ידעת שאתה צריך 🤯", "POV: כולם שואלים מאיפה זה 👀",
+            "POV: אתה מזמין את זה עכשיו 🛒", "POV: החיים לפני ואחרי 😅"]
+
+
 def format_subs(form: dict) -> str:
     """Subtitles back in the same format they are typed in, so they can be copied, fixed and resent."""
     lines = []
@@ -42,8 +53,9 @@ def format_subs(form: dict) -> str:
     return "\n".join(lines)
 
 HELP = (
-    "👋 שלח לי סרטון, ובכיתוב שלו (או בהודעה מיד אחריו):\n"
-    "(במקום הסרטון אפשר לשלוח הודעה עם לינק לרילס באינסטגרם, בשורה הראשונה)\n\n"
+    "👋 הכי פשוט: שלח הודעה עם לינק לרילס באינסטגרם, לינק למוצר באלי אקספרס ושעת פרסום.\n"
+    "אני אוסיף כתובית תחתונה \"לקבלת קישור תגיבו...\" ואציע לך 5 כתוביות POV עליונות לבחירה.\n\n"
+    "רוצה לכתוב כתוביות בעצמך? שלח סרטון (או לינק לרילס), ובכיתוב:\n"
     "1️⃣ הלינק למוצר באלי אקספרס\n"
     "2️⃣ כתוביות, כל אחת בשורה נפרדת (לא חובה)\n"
     "   אפשר להוסיף זמנים: <code>המוצר שכולם קונים | 0-3</code>\n"
@@ -132,7 +144,7 @@ def parse_subtitle(line: str, index: int) -> dict:
     for word, p in POS_WORDS.items():
         if word in opts:
             pos = p
-    m = re.search(r"(\d+(?:\.\d+)?)?\s*-\s*(\d+(?:\.\d+)?)?", opts)
+    m = re.search(r"(\d+(?:\.\d+)?%?)?\s*-\s*(\d+(?:\.\d+)?%?)?", opts)  # seconds, or % of the video
     if m:
         start, end = m.group(1) or "", m.group(2) or ""
     return {"text": text.strip(), "position": pos, "start": start, "end": end}
@@ -181,6 +193,7 @@ class StudioBot:
         self.drafts: dict[str, dict] = {}   # chat_id -> {"video": {...}, "text": str}
         self.waiting_time: dict[str, str] = {}  # chat_id -> post_id waiting for a time
         self.waiting_edit: dict[str, dict] = {}  # chat_id -> {"pid", "channel"} waiting for new text
+        self.waiting_pov: dict[str, dict] = {}  # chat_id -> post waiting for its top subtitle to be chosen
         self.offset = 0
         self.running = False
 
@@ -289,6 +302,7 @@ class StudioBot:
             self.drafts.pop(chat_id, None)
             self.waiting_time.pop(chat_id, None)
             self.waiting_edit.pop(chat_id, None)
+            self.waiting_pov.pop(chat_id, None)
             return self.say(chat_id, "🗑️ בוטל")
         if text == "/posts":
             return self.list_scheduled(chat_id)
@@ -296,9 +310,12 @@ class StudioBot:
         if chat_id in self.waiting_time and parse_time(text):
             return self.schedule(chat_id, self.waiting_time.pop(chat_id), parse_time(text))
 
-        vid = msg.get("video")
+        doc = msg.get("document") or {}
+        vid = msg.get("video") or (doc if str(doc.get("mime_type", "")).startswith("video/") else None)
+        if chat_id in self.waiting_pov and text and not vid:  # their own top subtitle
+            return self.choose_pov(chat_id, text.strip())
         if chat_id in self.waiting_edit and text and not vid:
-            return self.apply_edit(chat_id, msg.get("text") or msg.get("caption") or "") or (msg.get("document") if str((msg.get("document") or {}).get("mime_type", "")).startswith("video/") else None)
+            return self.apply_edit(chat_id, msg.get("text") or msg.get("caption") or "")
         draft = self.drafts.setdefault(chat_id, {"video": None, "text": ""})
         if vid:
             draft["video"] = vid
@@ -339,38 +356,85 @@ class StudioBot:
             info = aliexpress.process_url(cfg["aliexpress"], parsed["link"])
         except Exception as e:  # noqa: BLE001
             return self.say(chat_id, f"❌ לא הצלחתי ליצור קישור שותפים:\n{e}\n\nשלח שוב את הסרטון והלינק")
-        auto = dict(info.get("auto") or {})
-        if hasattr(self.app, "ai_write"):  # cloud: natural Hebrew from an AI model; rule-based text is the fallback
-            ai = self.app.ai_write(info)
-            if ai:
-                auto.update(ai)
-        form = {**auto, "link": info["link"]}
-        form.setdefault("name", (info.get("title") or "מוצר")[:60])
-        for i, s in enumerate(parsed["subs"], start=1):
-            form.update({f"sub{i}": s["text"], f"sub{i}_pos": s["position"],
-                         f"sub{i}_start": s["start"], f"sub{i}_end": s["end"]})
         ext = os.path.splitext(vid.get("file_name") or "")[1].lower() or ".mp4"
         if vid.get("ig_url"):
             self.say(chat_id, "📥 מוריד את הסרטון מאינסטגרם…")
+        auto_subs = not parsed["subs"]  # no subtitles typed: bottom one is automatic, top one is chosen
+        clip = None
+        if auto_subs and hasattr(self.app, "ai_write"):  # download once so the AI can watch the clip
+            import tempfile
+            clip = os.path.join(tempfile.mkdtemp(), "clip" + ext)
+            try:
+                self.fetch_source(vid)(clip)
+            except BotError as e:
+                return self.download_error(chat_id, e)
+        ai = None
+        if hasattr(self.app, "ai_write"):  # natural Hebrew from the AI; rule-based text is the fallback
+            ai = self.app.ai_write(info, video_path=clip, want_subs=auto_subs)
+        if clip:
+            import shutil
+            shutil.rmtree(os.path.dirname(clip), ignore_errors=True)
+        form = {**(info.get("auto") or {}), **{k: v for k, v in (ai or {}).items() if k != "pov"},
+                "link": info["link"]}
+        form.setdefault("name", (info.get("title") or "מוצר")[:60])
+        product = {k: info.get(k) for k in ("product_id", "title", "category") if info.get(k)}
+        at = int(parsed["at"].timestamp()) if parsed.get("at") else None
+
+        if not auto_subs:
+            for i, s in enumerate(parsed["subs"], start=1):
+                form.update({f"sub{i}": s["text"], f"sub{i}_pos": s["position"],
+                             f"sub{i}_start": s["start"], f"sub{i}_end": s["end"]})
+            return self.finish_build(chat_id, vid, form, product, ext, at)
+
+        keyword = (form.get("keyword") or cfg.get("keyword") or "אני").strip()
+        form["keyword"] = keyword  # the same word in the subtitle and in the Instagram caption
+        form.update({"sub2": f'לקבלת קישור תגיבו "{keyword}"👇', "sub2_pos": "bottom",
+                     "sub2_start": "75%", "sub2_end": ""})
+        options = (ai or {}).get("pov") or fallback_povs(form["name"])
+        self.waiting_pov[chat_id] = {"vid": vid, "form": form, "product": product, "ext": ext, "at": at,
+                                     "options": options}
+        lines = "\n".join(f"{n}. {publish_escape(o)}" for n, o in enumerate(options, start=1))
+        buttons = [[{"text": str(n), "callback_data": f"pov:{n}"} for n in range(1, len(options) + 1)],
+                   [{"text": "✏️ אכתוב בעצמי", "callback_data": "pov:own"},
+                    {"text": "🚫 בלי כתובית עליונה", "callback_data": "pov:none"}]]
+        self.say(chat_id, f"🎬 הכתובית התחתונה (ב-25% האחרונים):\n<b>{publish_escape(form['sub2'])}</b>\n\n"
+                          f"בחר כתובית עליונה (ב-50% הראשונים):\n{lines}", buttons)
+
+    def download_error(self, chat_id: str, e: Exception):
+        if str(e) == "big":
+            return self.say(chat_id, "❌ הסרטון גדול מ-20MB, והבוט לא יכול להוריד אותו.\n"
+                                     "שלח אותו כסרטון רגיל (לא כקובץ), כך שטלגרם תכווץ אותו")
+        if str(e) == "instagram":
+            return self.say(chat_id, "❌ לא הצלחתי להוריד את הסרטון מאינסטגרם (ייתכן שהוא פרטי, נמחק, "
+                                     "או שאינסטגרם חסמה זמנית).\nשלח את הסרטון עצמו עם אותו כיתוב, ואמשיך משם")
+        return self.say(chat_id, f"❌ שגיאה בהורדת הסרטון: {e}")
+
+    def choose_pov(self, chat_id: str, top: str | None):
+        """The top subtitle was picked (or typed, or skipped): build the video and show the preview."""
+        pending = self.waiting_pov.pop(chat_id, None)
+        if not pending:
+            return self.say(chat_id, "⚠️ אין פוסט שמחכה לבחירת כתובית. שלח את הלינקים מחדש")
+        form = pending["form"]
+        if top:
+            form.update({"sub1": top, "sub1_pos": "top", "sub1_start": "", "sub1_end": "50%"})
+        self.say(chat_id, "⏳ צורב כתוביות ומכין תצוגה מקדימה…")
+        threading.Thread(target=self.finish_build, daemon=True, name="build-post",
+                         args=(chat_id, pending["vid"], form, pending["product"], pending["ext"], pending["at"])).start()
+
+    def finish_build(self, chat_id: str, vid: dict, form: dict, product: dict, ext: str, at: int | None):
         try:
             meta = self.app.create_post_from(self.fetch_source(vid), ext, form, source="telegram")
         except BotError as e:
-            if str(e) == "big":
-                return self.say(chat_id, "❌ הסרטון גדול מ-20MB, והבוט לא יכול להוריד אותו.\n"
-                                         "שלח אותו כסרטון רגיל (לא כקובץ), כך שטלגרם תכווץ אותו")
-            if str(e) == "instagram":
-                return self.say(chat_id, "❌ לא הצלחתי להוריד את הסרטון מאינסטגרם (ייתכן שהוא פרטי, נמחק, "
-                                         "או שאינסטגרם חסמה זמנית).\nשלח את הסרטון עצמו עם אותו כיתוב, ואמשיך משם")
-            return self.say(chat_id, f"❌ שגיאה בהורדת הסרטון: {e}")
+            return self.download_error(chat_id, e)
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             return self.say(chat_id, f"❌ שגיאה בהכנת הסרטון:\n{e}")
-        with self.app._meta_lock:  # keep the raw clip's Telegram id: editing subtitles re-makes the video from it
+        with self.app._meta_lock:  # keep the raw clip's source: editing subtitles re-makes the video from it
             meta = self.app.load_meta(meta["id"])
             meta["source_video"] = {**{k: vid[k] for k in ("file_id", "ig_url") if vid.get(k)}, "ext": ext}
-            meta["product"] = {k: info.get(k) for k in ("product_id", "title", "category") if info.get(k)}
+            meta["product"] = product
             self.app.save_meta(meta)
-        self.send_preview(chat_id, meta, parsed["at"])
+        self.send_preview(chat_id, meta, datetime.fromtimestamp(at, TZ) if at else None)
 
     def rewrite(self, chat_id: str, pid: str):
         """Ask the AI for a fresh hook/benefits/description and rebuild the texts from the templates."""
@@ -501,6 +565,16 @@ class StudioBot:
         if chat_id != self.owner():
             return
         action, _, rest = (q.get("data") or "").partition(":")
+        if action == "pov":  # choosing the top subtitle (the post isn't created yet)
+            pending = self.waiting_pov.get(chat_id)
+            if not pending:
+                return self.say(chat_id, "⚠️ הבחירה הזאת כבר לא פעילה")
+            if rest == "own":
+                return self.say(chat_id, "✏️ שלח לי את הכתובית העליונה, למשל: <code>POV: מצאתי את המוצר הכי שווה 😍</code>")
+            if rest == "none":
+                return self.choose_pov(chat_id, None)
+            options = pending["options"]
+            return self.choose_pov(chat_id, options[int(rest) - 1] if rest.isdigit() and 0 < int(rest) <= len(options) else None)
         sid, _, extra = rest.partition(":")
         try:
             pid = self.resolve(sid)
