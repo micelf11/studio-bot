@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441562,
+ "offset": 325441563,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -235,7 +235,20 @@
     "dm": "היי! 😊 הנה הקישור למכשיר אידוי ביצים פינגווין:\nhttps://s.click.aliexpress.com/e/_c32klvrf\n\nמוזמנים לעקוב לעוד מציאות 🙌",
     "linktree": "הגאדג'ט המושלם לביצים מושלמות 🛍️"
    },
-   "jobs": {},
+   "jobs": {
+    "instagram": {
+     "status": "scheduled",
+     "at": "2026-11-29T16:30:00+00:00"
+    },
+    "telegram": {
+     "status": "scheduled",
+     "at": "2026-11-29T16:30:00+00:00"
+    },
+    "whatsapp": {
+     "status": "scheduled",
+     "at": "2026-11-29T16:30:00+00:00"
+    }
+   },
    "published": {},
    "video_file_id": "BAACAgQAAxkDAAOLawvD_8ag6s3R05VTxsMppZBNj_0AAsMmAALnw2FQ3_ACP05JhOA9BA",
    "source_video": {
@@ -250,9 +263,7 @@
   }
  },
  "drafts": {},
- "waiting_time": {
-  "5065070761": "20261129-062755"
- },
+ "waiting_time": {},
  "waiting_edit": {},
  "waiting_pov": {}
 }
