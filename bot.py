@@ -122,7 +122,7 @@ def parse_time(text: str, now: datetime | None = None) -> datetime | None:
             at = datetime(y, int(month), int(day), hh, mm, tzinfo=TZ)
         except ValueError:
             return None
-        if not year and at < now - timedelta(days=1):
+        if not year and at < now - timedelta(days=60):  # "5.1" in December = next January; yesterday = passed
             at = at.replace(year=y + 1)
     else:
         at = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
@@ -183,7 +183,7 @@ def fmt_time(dt: datetime) -> str:
     local = dt.astimezone(TZ)
     today = datetime.now(TZ).date()
     day = "היום" if local.date() == today else "מחר" if local.date() == today + timedelta(days=1) \
-        else local.strftime("%d/%m")
+        else local.strftime("%d/%m" if local.year == today.year else "%d/%m/%Y")
     return f"{day} ב-{local:%H:%M}"
 
 
@@ -307,8 +307,13 @@ class StudioBot:
         if text == "/posts":
             return self.list_scheduled(chat_id)
 
-        if chat_id in self.waiting_time and parse_time(text):
-            return self.schedule(chat_id, self.waiting_time.pop(chat_id), parse_time(text))
+        if chat_id in self.waiting_time and text and not msg.get("video") and not URL_RE.search(text):
+            at = parse_time(text)
+            if not at:  # never let a misunderstood time silently become something else
+                return self.say(chat_id, f"⚠️ לא הבנתי את השעה \"{publish_escape(text)}\".\n"
+                                         "נסה למשל: <code>מחר 09:40</code>, <code>29.11 18:15</code> או <code>20:30</code>"
+                                         "\n(/cancel לביטול)")
+            return self.schedule(chat_id, self.waiting_time.pop(chat_id), at)
 
         doc = msg.get("document") or {}
         vid = msg.get("video") or (doc if str(doc.get("mime_type", "")).startswith("video/") else None)
@@ -630,7 +635,8 @@ class StudioBot:
 
     def schedule(self, chat_id: str, pid: str, at: datetime):
         if at < datetime.now(TZ) - timedelta(minutes=1):
-            return self.say(chat_id, "⚠️ הזמן הזה כבר עבר. שלח שעה אחרת")
+            self.waiting_time[chat_id] = pid  # keep waiting for a corrected time
+            return self.say(chat_id, f"⚠️ {fmt_time(at)} כבר עבר. שלח שעה אחרת (/cancel לביטול)")
         meta = self.app.schedule_post(pid, at)
         when = "עכשיו" if at <= datetime.now(TZ) + timedelta(minutes=1) else fmt_time(at)
         import publish
