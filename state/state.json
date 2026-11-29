@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441548,
+ "offset": 325441549,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -126,6 +126,41 @@
    "video_file_id": "BAACAgQAAxkDAANYawus1Cs39CEbGiW4zJfhXzdMsoEAAssiAALnw1lQ0P4ynoxrybs9BA",
    "source_video": {
     "file_id": "BAACAgQAAxkBAANWawusyphSLasuaI5oTjEqQR5B7dsAAtIcAALwgWBQh87krOM0SOo9BA",
+    "ext": ".mp4"
+   }
+  },
+  "20261129-071640": {
+   "id": "20261129-071640",
+   "created": "2026-11-29T05:16:43+00:00",
+   "form": {
+    "name": "חותך עוגה מפריד משולש מתכוונן מכשיר פלדת אל-חלד",
+    "hook": "✨ חותך עוגה מפריד משולש מתכוונן מכשיר פלדת אל-חלד – שווה הצצה!",
+    "benefits": "93% שביעות רצון מהקונים\nתבנית קליפ עוגה DIY קישוט כלי אפייה מטבח מאפייה",
+    "description": "",
+    "price": "",
+    "link": "https://s.click.aliexpress.com/e/_c3UE2AzP",
+    "sub1": "POV: העוגה לא מתפרקת ל10 חתיכות יותר 🎂",
+    "sub1_pos": "top",
+    "sub1_start": "1",
+    "sub1_end": "5",
+    "sub2": "לקבלת קישור תגיבו \"עוגה\"👇🏽👇🏽",
+    "sub2_pos": "bottom",
+    "sub2_start": "4",
+    "sub2_end": "7"
+   },
+   "source": "telegram",
+   "captions": {
+    "instagram": "לקבלת קישור הגיבו \"אני\"",
+    "telegram": "*✨ חותך עוגה מפריד משולש מתכוונן מכשיר פלדת אל-חלד – שווה הצצה!*\n\n✅ 93% שביעות רצון מהקונים\n✅ תבנית קליפ עוגה DIY קישוט כלי אפייה מטבח מאפייה\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c3UE2AzP",
+    "whatsapp": "*✨ חותך עוגה מפריד משולש מתכוונן מכשיר פלדת אל-חלד – שווה הצצה!*\n\n✅ 93% שביעות רצון מהקונים\n✅ תבנית קליפ עוגה DIY קישוט כלי אפייה מטבח מאפייה\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c3UE2AzP",
+    "dm": "היי! 😊 הנה הקישור לחותך עוגה מפריד משולש מתכוונן מכשיר פלדת אל-חלד:\nhttps://s.click.aliexpress.com/e/_c3UE2AzP\n\nמוזמנים לעקוב לעוד מציאות 🙌",
+    "linktree": "חותך עוגה מפריד משולש מתכוונן מכשיר פלדת אל-חלד – שווה הצצה! 🛍️"
+   },
+   "jobs": {},
+   "published": {},
+   "video_file_id": "BAACAgQAAxkDAANwawu1PB1nBBVkx27nptY5pios_cUAAtAiAALnw1lQXIpHyBiPj5A9BA",
+   "source_video": {
+    "file_id": "BAACAgQAAxkBAANuawu1M1aoGvZzJzN6NrbxS8QoaNUAAmEiAALTw2FQxyJxTVKU2289BA",
     "ext": ".mp4"
    }
   }
