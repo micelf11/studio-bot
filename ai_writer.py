@@ -56,9 +56,12 @@ def write(info: dict, token: str | None = None, timeout: float = 40) -> dict | N
     }
     raw = ""
     try:
-        r = requests.post(ENDPOINT, json=body, timeout=timeout,
-                          headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
-                                   "Accept": "application/json"})
+        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+                   "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+        r = requests.post(ENDPOINT, json=body, timeout=timeout, headers=headers, allow_redirects=False)
+        if r.is_redirect:  # keep it a POST (a plain redirect would turn it into a page visit)
+            print(f"[ai] redirected {r.status_code} -> {r.headers.get('Location')}", flush=True)
+            r = requests.post(r.headers["Location"], json=body, timeout=timeout, headers=headers)
         raw = r.text
         if r.status_code != 200:
             print(f"[ai] HTTP {r.status_code}: {raw[:300]}", flush=True)
