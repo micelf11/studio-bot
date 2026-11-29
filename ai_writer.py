@@ -54,15 +54,20 @@ def write(info: dict, token: str | None = None, timeout: float = 40) -> dict | N
         "messages": [{"role": "system", "content": SYSTEM},
                      {"role": "user", "content": INSTRUCTIONS.format(data=data)}],
     }
+    raw = ""
     try:
         r = requests.post(ENDPOINT, json=body, timeout=timeout,
-                          headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+                          headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+                                   "Accept": "application/json"})
+        raw = r.text
         if r.status_code != 200:
-            print(f"[ai] HTTP {r.status_code}: {r.text[:200]}", flush=True)
+            print(f"[ai] HTTP {r.status_code}: {raw[:300]}", flush=True)
             return None
-        out = json.loads(r.json()["choices"][0]["message"]["content"])
-    except (requests.RequestException, KeyError, ValueError, IndexError) as e:
-        print(f"[ai] failed: {e}", flush=True)
+        content = r.json()["choices"][0]["message"]["content"] or ""
+        match = re.search(r"\{.*\}", content, re.S)  # tolerate ```json fences or text around the JSON
+        out = json.loads(match.group(0) if match else content)
+    except (requests.RequestException, KeyError, ValueError, IndexError, TypeError) as e:
+        print(f"[ai] failed: {e} | raw: {raw[:300]!r}", flush=True)
         return None
     benefits = [_clean(b, 60) for b in (out.get("benefits") or []) if _clean(b, 60)]
     benefits = [re.sub(r"^[\-•✅✔️*\s]+", "", b) for b in benefits][:4]
