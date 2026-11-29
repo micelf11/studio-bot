@@ -1,6 +1,6 @@
 {
   "templates": {
-    "instagram": "לקבלת קישור הגיבו \"{keyword}\"",
+    "instagram": "לקבלת קישור תגיבו \"{keyword}\"👇\nלכל המוצרים כנסו לביו שלי 📱",
     "telegram": "*{hook}*\n\n{benefits}\n\n{description}\n\n*להזמנה* 👇👇\n{link}",
     "whatsapp": "*{hook}*\n\n{benefits}\n\n{description}\n\n*להזמנה* 👇👇\n{link}",
     "dm": "היי! 😊 הנה הקישור ל{name}:\n{link}\n\nמוזמנים לעקוב לעוד מציאות 🙌",
