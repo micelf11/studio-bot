@@ -161,8 +161,14 @@ def reburn_post(post_id: str, save_video, ext: str) -> dict:
     return meta  # the new preview's file_id is stored by on_preview_sent
 
 
+def ai_available() -> bool:
+    return False  # no AI service connected yet (GitHub Models was retired in July 2026)
+
+
 def ai_write(info: dict) -> dict | None:
-    """Natural post text via GitHub Models (free, uses this workflow's token). None -> keep rule-based text."""
+    """Natural post text from an AI service. None -> keep rule-based text."""
+    if not ai_available():
+        return None
     import ai_writer
     import aliexpress
     data = {"title": info.get("title"), "category": info.get("category")}

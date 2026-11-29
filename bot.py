@@ -361,7 +361,7 @@ class StudioBot:
             if at:
                 buttons.insert(0, [{"text": f"✅ פרסם {fmt_time(at)}",
                                     "callback_data": f"at:{sid}:{int(at.timestamp())}"}])
-        if hasattr(self.app, "ai_write") and meta.get("product"):
+        if hasattr(self.app, "ai_available") and self.app.ai_available() and meta.get("product"):
             buttons.append([{"text": "🔄 כתוב את הטקסט מחדש", "callback_data": f"rew:{sid}"}])
         buttons += [[{"text": "✏️ טקסט טלגרם", "callback_data": f"edt:{sid}"},
                      {"text": "✏️ אינסטגרם", "callback_data": f"edi:{sid}"}],
