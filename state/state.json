@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441558,
+ "offset": 325441559,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -143,7 +143,29 @@
     "dm": "היי! 😊 הנה הקישור למחזיק מגבות נייר קיר אלומיניום 3 ב-1:\nhttps://s.click.aliexpress.com/e/_c4M0yuGH\n\nמוזמנים לעקוב לעוד מציאות 🙌",
     "linktree": "מחזיק מגבות נייר קיר אלומיניום 3 ב-1🔥"
    },
-   "jobs": {},
+   "jobs": {
+    "instagram": {
+     "status": "done",
+     "at": "2026-11-29T13:34:51+00:00",
+     "done_at": "2026-11-29T13:35:26+00:00",
+     "url": "https://www.instagram.com/reel/DgU8v_eAg3E/",
+     "error": ""
+    },
+    "telegram": {
+     "status": "done",
+     "at": "2026-11-29T13:34:51+00:00",
+     "done_at": "2026-11-29T13:35:27+00:00",
+     "url": "https://t.me/bestaliexpressil/185",
+     "error": ""
+    },
+    "whatsapp": {
+     "status": "done",
+     "at": "2026-11-29T13:34:51+00:00",
+     "done_at": "2026-11-29T13:35:28+00:00",
+     "url": "",
+     "error": ""
+    }
+   },
    "published": {},
    "video_file_id": "BAACAgQAAxkDAANYawus1Cs39CEbGiW4zJfhXzdMsoEAAssiAALnw1lQ0P4ynoxrybs9BA",
    "source_video": {
