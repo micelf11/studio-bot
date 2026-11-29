@@ -45,7 +45,8 @@ def format_subs(form: dict) -> str:
     return "\n".join(lines)
 
 HELP = (
-    "👋 שלח לי סרטון, ובכיתוב שלו (או בהודעה מיד אחריו):\n\n"
+    "👋 שלח לי סרטון, ובכיתוב שלו (או בהודעה מיד אחריו):\n"
+    "(במקום הסרטון אפשר לשלוח הודעה עם לינק לרילס באינסטגרם, בשורה הראשונה)\n\n"
     "1️⃣ הלינק למוצר באלי אקספרס\n"
     "2️⃣ כתוביות, כל אחת בשורה נפרדת (לא חובה)\n"
     "   אפשר להוסיף זמנים: <code>המוצר שכולם קונים | 0-3</code>\n"
@@ -96,16 +97,22 @@ def parse_subtitle(line: str, index: int) -> dict:
     return {"text": text.strip(), "position": pos, "start": start, "end": end}
 
 
+INSTAGRAM_RE = re.compile(r"https?://(?:www\.)?(?:instagram\.com|instagr\.am)/(?:[^/\s]+/)?(?:reels?|p|tv)/[\w-]+\S*")
+
+
 def parse_message(text: str) -> dict:
-    """-> {link, subs: [...], at: datetime|None}"""
-    out = {"link": "", "subs": [], "at": None}
+    """-> {link, video_url, subs: [...], at: datetime|None}. video_url = an Instagram post/reel to download."""
+    out = {"link": "", "video_url": "", "subs": [], "at": None}
     for raw in (text or "").splitlines():
         line = raw.strip()
         if not line:
             continue
         url = URL_RE.search(line)
-        if url and not out["link"]:
-            out["link"] = url.group(0)
+        if url:
+            if INSTAGRAM_RE.match(url.group(0)):
+                out["video_url"] = out["video_url"] or url.group(0)
+            elif not out["link"]:
+                out["link"] = url.group(0)
             continue
         at = parse_time(line)
         if at:
@@ -153,6 +160,32 @@ class StudioBot:
             return self.call("sendMessage", data=data)
         except BotError:
             traceback.print_exc()
+
+    def fetch_source(self, vid: dict):
+        """A function that writes the raw clip to a path: from a Telegram upload or an Instagram link."""
+        if vid.get("ig_url"):
+            return lambda dest: self.download_instagram(vid["ig_url"], dest)
+        return lambda dest: self.download(vid["file_id"], dest)
+
+    def download_instagram(self, url: str, dest: str) -> None:
+        """Download a public Instagram reel/post (best quality, with sound) to dest (.mp4)."""
+        import yt_dlp
+        import video
+        base = os.path.splitext(dest)[0] + "_ig"
+        opts = {"outtmpl": base + ".%(ext)s", "format": "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
+                "merge_output_format": "mp4", "noplaylist": True, "quiet": True, "no_warnings": True,
+                "noprogress": True,
+                "ffmpeg_location": os.path.dirname(video.find_tool("ffmpeg"))}
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                ydl.download([url])
+        except Exception as e:  # noqa: BLE001 - yt-dlp raises many kinds
+            print(f"[instagram] download failed: {e}", flush=True)
+            raise BotError("instagram")
+        got = base + ".mp4"
+        if not os.path.exists(got):
+            raise BotError("instagram")
+        os.replace(got, dest)
 
     def download(self, file_id: str, dest: str) -> None:
         info = self.call("getFile", data={"file_id": file_id})
@@ -231,8 +264,10 @@ class StudioBot:
         else:
             return
         parsed = parse_message(draft["text"])
+        if not draft["video"] and parsed["video_url"]:  # an Instagram link instead of the video file
+            draft["video"] = {"ig_url": parsed["video_url"]}
         if not draft["video"]:
-            return self.say(chat_id, "📎 שלח לי קודם את הסרטון (ואפשר לכתוב את הלינק בכיתוב שלו)")
+            return self.say(chat_id, "📎 שלח לי סרטון, או לינק לרילס באינסטגרם (ואפשר לכתוב את הלינק למוצר באותה הודעה)")
         if not parsed["link"]:
             return self.say(chat_id, "🎬 קיבלתי את הסרטון. עכשיו שלח את הלינק למוצר באלי אקספרס")
         self.drafts.pop(chat_id, None)
@@ -268,19 +303,24 @@ class StudioBot:
             form.update({f"sub{i}": s["text"], f"sub{i}_pos": s["position"],
                          f"sub{i}_start": s["start"], f"sub{i}_end": s["end"]})
         ext = os.path.splitext(vid.get("file_name") or "")[1].lower() or ".mp4"
+        if vid.get("ig_url"):
+            self.say(chat_id, "📥 מוריד את הסרטון מאינסטגרם…")
         try:
-            meta = self.app.create_post_from(lambda p: self.download(vid["file_id"], p), ext, form, source="telegram")
+            meta = self.app.create_post_from(self.fetch_source(vid), ext, form, source="telegram")
         except BotError as e:
             if str(e) == "big":
                 return self.say(chat_id, "❌ הסרטון גדול מ-20MB, והבוט לא יכול להוריד אותו.\n"
                                          "שלח אותו כסרטון רגיל (לא כקובץ), כך שטלגרם תכווץ אותו")
+            if str(e) == "instagram":
+                return self.say(chat_id, "❌ לא הצלחתי להוריד את הסרטון מאינסטגרם (ייתכן שהוא פרטי, נמחק, "
+                                         "או שאינסטגרם חסמה זמנית).\nשלח את הסרטון עצמו עם אותו כיתוב, ואמשיך משם")
             return self.say(chat_id, f"❌ שגיאה בהורדת הסרטון: {e}")
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             return self.say(chat_id, f"❌ שגיאה בהכנת הסרטון:\n{e}")
         with self.app._meta_lock:  # keep the raw clip's Telegram id: editing subtitles re-makes the video from it
             meta = self.app.load_meta(meta["id"])
-            meta["source_video"] = {"file_id": vid["file_id"], "ext": ext}
+            meta["source_video"] = {**{k: vid[k] for k in ("file_id", "ig_url") if vid.get(k)}, "ext": ext}
             meta["product"] = {k: info.get(k) for k in ("product_id", "title", "category") if info.get(k)}
             self.app.save_meta(meta)
         self.send_preview(chat_id, meta, parsed["at"])
@@ -313,7 +353,7 @@ class StudioBot:
             return self.say(chat_id, "⚠️ לפוסט הזה אין סרטון מקור שמור. מחק אותו ושלח שוב את הסרטון")
         self.say(chat_id, "⏳ צורב את הכתוביות מחדש…")
         try:
-            meta = self.app.reburn_post(pid, lambda p: self.download(src["file_id"], p), src["ext"])
+            meta = self.app.reburn_post(pid, self.fetch_source(src), src["ext"])
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             return self.say(chat_id, f"❌ שגיאה בצריבת הכתוביות:\n{e}")
