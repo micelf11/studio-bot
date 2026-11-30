@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441571,
+ "offset": 325441572,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -320,7 +320,29 @@
     "dm": "היי! 😊 הנה הקישור לבקבוק מתז ומזלף לשמן:\nhttps://s.click.aliexpress.com/e/_c3SXO3tT\n\nמוזמנים לעקוב לעוד מציאות 🙌",
     "linktree": "נמאs לשפוך יותר מדי שמן במחבת? 🛍️"
    },
-   "jobs": {},
+   "jobs": {
+    "instagram": {
+     "status": "done",
+     "at": "2026-11-30T11:40:00+00:00",
+     "done_at": "2026-11-30T11:40:38+00:00",
+     "url": "https://www.instagram.com/reel/DgXUZeZtPik/",
+     "error": ""
+    },
+    "telegram": {
+     "status": "done",
+     "at": "2026-11-30T11:40:00+00:00",
+     "done_at": "2026-11-30T11:40:38+00:00",
+     "url": "https://t.me/bestaliexpressil/188",
+     "error": ""
+    },
+    "whatsapp": {
+     "status": "done",
+     "at": "2026-11-30T11:40:00+00:00",
+     "done_at": "2026-11-30T11:40:39+00:00",
+     "url": "",
+     "error": ""
+    }
+   },
    "published": {},
    "video_file_id": "BAACAgQAAxkDAAOyaw1LZpC4posBxAGkPpi0FyOymzgAAiIgAALycWhQgv_wvyS1QCs9BA",
    "source_video": {
