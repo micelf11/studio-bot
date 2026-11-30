@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441568,
+ "offset": 325441569,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -291,16 +291,10 @@
     "title": "מכשיר אידוי ביצים חמוד בצורת פינגווין - סיר עם 6 תאים וידית, היגייני וקל לשימוש, גאדג'ט מטבח מהנה לביצים מושלמות בכל פעם",
     "category": "מטבח, פינת אוכל & בר"
    }
-  }
- },
- "drafts": {},
- "waiting_time": {},
- "waiting_edit": {},
- "waiting_pov": {
-  "5065070761": {
-   "vid": {
-    "ig_url": "https://www.instagram.com/reel/DaBTEgpONi3/?lqvp=NXZnMTU3ZWF6M3lt"
-   },
+  },
+  "20261130-120938": {
+   "id": "20261130-120938",
+   "created": "2026-11-30T10:09:41+00:00",
    "form": {
     "name": "בקבוק מתז ומזלף לשמן",
     "hook": "🫗 נמאs לשפוך יותר מדי שמן במחבת?",
@@ -312,22 +306,36 @@
     "sub2": "לקבלת קישור תגיבו \"שמן\"👇",
     "sub2_pos": "bottom",
     "sub2_start": "75%",
-    "sub2_end": ""
+    "sub2_end": "",
+    "sub1": "POV: די לשפוך שמן בכמות מוגזמת 🤦‍♂️",
+    "sub1_pos": "top",
+    "sub1_start": "",
+    "sub1_end": "50%"
+   },
+   "source": "telegram",
+   "captions": {
+    "instagram": "לקבלת קישור תגיבו \"שמן\"👇\nלכל המוצרים כנסו לביו שלי 📱",
+    "telegram": "*🫗 נמאs לשפוך יותר מדי שמן במחבת?*\n\n✅ משמש גם כמזלף וגם כמתז\n✅ נוח לשימוש בזמן בישול ואפייה\n✅ שומר על כמות שמן מדויקת\n\nהפתרון המושלם לשליטה בכמות השמן בכל מנה בקלות 🍳\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c3SXO3tT",
+    "whatsapp": "*🫗 נמאs לשפוך יותר מדי שמן במחבת?*\n\n✅ משמש גם כמזלף וגם כמתז\n✅ נוח לשימוש בזמן בישול ואפייה\n✅ שומר על כמות שמן מדויקת\n\nהפתרון המושלם לשליטה בכמות השמן בכל מנה בקלות 🍳\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c3SXO3tT",
+    "dm": "היי! 😊 הנה הקישור לבקבוק מתז ומזלף לשמן:\nhttps://s.click.aliexpress.com/e/_c3SXO3tT\n\nמוזמנים לעקוב לעוד מציאות 🙌",
+    "linktree": "נמאs לשפוך יותר מדי שמן במחבת? 🛍️"
+   },
+   "jobs": {},
+   "published": {},
+   "video_file_id": "BAACAgQAAxkDAAOyaw1LZpC4posBxAGkPpi0FyOymzgAAiIgAALycWhQgv_wvyS1QCs9BA",
+   "source_video": {
+    "ig_url": "https://www.instagram.com/reel/DaBTEgpONi3/?lqvp=NXZnMTU3ZWF6M3lt",
+    "ext": ".mp4"
    },
    "product": {
     "product_id": "1005007502111078",
     "title": "1-4 יחידות מזרקת 2 ב-1 לשמן בקבוק ריק מפלסטיק מכוסה שמן מפזר וייפורייזר מטבח ברביקיו קמפינג כלי בישול",
     "category": "מטבח, פינת אוכל & בר"
-   },
-   "ext": ".mp4",
-   "at": 1796037300,
-   "options": [
-    "POV: נמאs לשפוך יותר מדי שמן 🫗",
-    "POV: ככה מתזים שמן בלי ללכלך 🍳",
-    "POV: הסוד לסלט מושלם ומדויק 🥗",
-    "POV: הפתרון הכי נוח לשמן במטבח ✨",
-    "POV: די לשפוך שמן בכמות מוגזמת 🤦‍♂️"
-   ]
+   }
   }
- }
+ },
+ "drafts": {},
+ "waiting_time": {},
+ "waiting_edit": {},
+ "waiting_pov": {}
 }
