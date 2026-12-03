@@ -451,7 +451,12 @@ class StudioBot:
             meta["source_video"] = {**{k: vid[k] for k in ("file_id", "ig_url") if vid.get(k)}, "ext": ext}
             meta["product"] = product
             self.app.save_meta(meta)
-        self.send_preview(chat_id, meta, datetime.fromtimestamp(at, TZ) if at else None)
+        try:
+            self.send_preview(chat_id, meta, datetime.fromtimestamp(at, TZ) if at else None)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            self.say(chat_id, f"❌ הפוסט נשמר, אבל שליחת התצוגה המקדימה נכשלה:\n{publish_escape(str(e))}\n\n"
+                              "שלח /posts ובחר את הפוסט כדי לנסות שוב")
 
     def rewrite(self, chat_id: str, pid: str):
         """Ask the AI for a fresh hook/benefits/description and rebuild the texts from the templates."""
@@ -509,7 +514,11 @@ class StudioBot:
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             return self.say(chat_id, f"❌ שגיאה בצריבת הכתוביות:\n{e}")
-        self.send_preview(chat_id, meta, None)
+        try:
+            self.send_preview(chat_id, meta, None)
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            self.say(chat_id, f"❌ שליחת התצוגה המקדימה נכשלה:\n{publish_escape(str(e))}\nנסה שוב דרך /posts")
 
     def short_id(self, pid: str) -> str:
         """Telegram button data is limited to 64 bytes; the timestamp part of the id is unique enough."""
@@ -527,10 +536,22 @@ class StudioBot:
         sid = self.short_id(pid)
         path = os.path.join(self.app.post_dir(pid), "final.mp4")
         caption = publish.to_telegram_html(meta["captions"].get("telegram", ""))[:1000]
-        with open(path, "rb") as f:
-            sent = self.call("sendVideo", timeout=300, data={"chat_id": chat_id, "caption": caption,
-                                                            "parse_mode": "HTML", "supports_streaming": "true"},
-                             files={"video": ("preview.mp4", f, "video/mp4")})
+        sent, error = None, None
+        for attempt in range(3):  # uploads to Telegram sometimes time out or fail for a moment
+            data = {"chat_id": chat_id, "supports_streaming": "true"}
+            if attempt < 2:  # last try without the caption, in case the text is what Telegram rejects
+                data.update(caption=caption, parse_mode="HTML")
+            try:
+                with open(path, "rb") as f:
+                    sent = self.call("sendVideo", timeout=300, data=data,
+                                     files={"video": ("preview.mp4", f, "video/mp4")})
+                break
+            except Exception as e:  # noqa: BLE001
+                error = e
+                print(f"[bot] preview upload failed (try {attempt + 1}): {e}", flush=True)
+                time.sleep(3)
+        if sent is None:
+            raise BotError(f"שליחת הסרטון לטלגרם נכשלה: {error}")
         if hasattr(self.app, "on_preview_sent"):  # cloud: keep Telegram's copy of the finished video
             self.app.on_preview_sent(pid, sent)
         self.send_actions(chat_id, meta, at)
@@ -647,7 +668,12 @@ class StudioBot:
             self.call("sendMessage", data={"chat_id": chat_id, "text": current or "(ריק)"})
             self.say(chat_id, "✏️ זו כותרת הלינקטרי הנוכחית. שלח את הנוסח החדש. /cancel לביטול")
         elif action == "opn":
-            self.send_actions(chat_id, self.app.load_meta(pid))
+            meta = self.app.load_meta(pid)
+            if hasattr(self.app, "on_preview_sent") and not meta.get("video_file_id") and meta.get("source_video"):
+                # the preview never reached Telegram, so there is no video to publish yet: make it again
+                threading.Thread(target=self.rebuild_video, args=(chat_id, pid), daemon=True, name="build-post").start()
+            else:
+                self.send_actions(chat_id, meta)
         elif action == "rew":
             threading.Thread(target=self.rewrite, args=(chat_id, pid), daemon=True, name="build-post").start()
         elif action == "ask":
