@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441573,
+ "offset": 325441574,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -359,5 +359,32 @@
  "drafts": {},
  "waiting_time": {},
  "waiting_edit": {},
- "waiting_pov": {}
+ "waiting_pov": {
+  "5065070761": {
+   "vid": {
+    "ig_url": "https://www.instagram.com/reel/DfC63Y7tAvH/?avpt=MXhtajRvNXdvcWhqMQ=="
+   },
+   "form": {
+    "link": "https://s.click.aliexpress.com/e/_c3Az2at7",
+    "name": "מוצר",
+    "keyword": "אני",
+    "sub2": "לקבלת קישור תגיבו \"אני\"👇",
+    "sub2_pos": "bottom",
+    "sub2_start": "75%",
+    "sub2_end": ""
+   },
+   "product": {
+    "product_id": "1005011692755470"
+   },
+   "ext": ".mp4",
+   "at": 1796370000,
+   "options": [
+    "POV: מצאת את מוצר 😍",
+    "POV: הגאדג'ט שלא ידעת שאתה צריך 🤯",
+    "POV: כולם שואלים מאיפה זה 👀",
+    "POV: אתה מזמין את זה עכשיו 🛒",
+    "POV: החיים לפני ואחרי 😅"
+   ]
+  }
+ }
 }
