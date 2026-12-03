@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441575,
+ "offset": 325441576,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -354,16 +354,10 @@
     "title": "1-4 יחידות מזרקת 2 ב-1 לשמן בקבוק ריק מפלסטיק מכוסה שמן מפזר וייפורייזר מטבח ברביקיו קמפינג כלי בישול",
     "category": "מטבח, פינת אוכל & בר"
    }
-  }
- },
- "drafts": {},
- "waiting_time": {},
- "waiting_edit": {},
- "waiting_pov": {
-  "5065070761": {
-   "vid": {
-    "ig_url": "https://www.instagram.com/reel/DfC63Y7tAvH/?avpt=MXhtajRvNXdvcWhqMQ=="
-   },
+  },
+  "20261204-002545": {
+   "id": "20261204-002545",
+   "created": "2026-12-03T22:25:54+00:00",
    "form": {
     "link": "https://s.click.aliexpress.com/e/_c3Az2at7",
     "name": "מוצר",
@@ -371,20 +365,34 @@
     "sub2": "לקבלת קישור תגיבו \"אני\"👇",
     "sub2_pos": "bottom",
     "sub2_start": "75%",
-    "sub2_end": ""
+    "sub2_end": "",
+    "sub1": "POV: הפסקתי ללחוץ עם ידיים רטובות",
+    "sub1_pos": "top",
+    "sub1_start": "",
+    "sub1_end": "50%"
+   },
+   "source": "telegram",
+   "captions": {
+    "instagram": "לקבלת קישור תגיבו \"אני\"👇\nלכל המוצרים כנסו לביו שלי 📱",
+    "telegram": "*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c3Az2at7",
+    "whatsapp": "*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c3Az2at7",
+    "dm": "היי! 😊 הנה הקישור למוצר:\nhttps://s.click.aliexpress.com/e/_c3Az2at7\n\nמוזמנים לעקוב לעוד מציאות 🙌",
+    "linktree": ""
+   },
+   "jobs": {},
+   "published": {},
+   "video_file_id": "BAACAgQAAxkDAAPIaxHsdM2RNC_40XZjVZ12dRgNvVcAAikmAAKKuZFQVVC2lmPVkMI9BA",
+   "source_video": {
+    "ig_url": "https://www.instagram.com/reel/DfC63Y7tAvH/?avpt=MXhtajRvNXdvcWhqMQ==",
+    "ext": ".mp4"
    },
    "product": {
     "product_id": "1005011692755470"
-   },
-   "ext": ".mp4",
-   "at": 1796370000,
-   "options": [
-    "POV: מצאת את מוצר 😍",
-    "POV: הגאדג'ט שלא ידעת שאתה צריך 🤯",
-    "POV: כולם שואלים מאיפה זה 👀",
-    "POV: אתה מזמין את זה עכשיו 🛒",
-    "POV: החיים לפני ואחרי 😅"
-   ]
+   }
   }
- }
+ },
+ "drafts": {},
+ "waiting_time": {},
+ "waiting_edit": {},
+ "waiting_pov": {}
 }
