@@ -543,7 +543,7 @@ class StudioBot:
                 data.update(caption=caption, parse_mode="HTML")
             try:
                 with open(path, "rb") as f:
-                    sent = self.call("sendVideo", timeout=300, data=data,
+                    sent = self.call("sendVideo", timeout=(20, 120), data=data,
                                      files={"video": ("preview.mp4", f, "video/mp4")})
                 break
             except Exception as e:  # noqa: BLE001
