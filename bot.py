@@ -317,18 +317,27 @@ class StudioBot:
 
         doc = msg.get("document") or {}
         vid = msg.get("video") or (doc if str(doc.get("mime_type", "")).startswith("video/") else None)
-        if chat_id in self.waiting_pov and text and not vid:  # their own top subtitle
+        if chat_id in self.waiting_pov and text and not vid and not URL_RE.search(text):  # their own top subtitle
             return self.choose_pov(chat_id, text.strip())
         if chat_id in self.waiting_edit and text and not vid:
             return self.apply_edit(chat_id, msg.get("text") or msg.get("caption") or "")
-        draft = self.drafts.setdefault(chat_id, {"video": None, "text": ""})
-        if vid:
-            draft["video"] = vid
-            draft["text"] = text
-        elif text:
-            draft["text"] = (draft["text"] + "\n" + text).strip()
+        draft = self.drafts.get(chat_id) or {}
+        if time.time() - draft.get("ts", 0) > 30 * 60:  # a half-finished post from long ago is forgotten
+            draft = {}
+        if vid or (text and INSTAGRAM_RE.search(text)):  # a new video starts a new post
+            # keep an AliExpress link sent just before it, but never text that belonged to an older video
+            before = draft.get("text", "") if not draft.get("video") else ""
+            draft = {"video": vid, "text": (before + "\n" + text).strip()}
+        elif text and (draft.get("video") or URL_RE.search(text)):
+            draft = {"video": draft.get("video"), "text": (draft.get("text", "") + "\n" + text).strip()}
+        elif text:  # plain chat with no post in progress: never keep it (it would become a subtitle later)
+            self.drafts.pop(chat_id, None)
+            return self.say(chat_id, "🤔 לא בטוח מה לעשות עם זה.\nכדי ליצור פוסט שלח לינק לרילס (או סרטון) "
+                                     "+ לינק לאלי אקספרס + שעה.\nלעריכת פוסט קיים: /posts")
         else:
             return
+        draft["ts"] = time.time()
+        self.drafts[chat_id] = draft
         parsed = parse_message(draft["text"])
         if not draft["video"] and parsed["video_url"]:  # an Instagram link instead of the video file
             draft["video"] = {"ig_url": parsed["video_url"]}
