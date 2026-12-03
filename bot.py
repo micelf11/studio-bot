@@ -366,7 +366,7 @@ class StudioBot:
             self.say(chat_id, "📥 מוריד את הסרטון מאינסטגרם…")
         auto_subs = not parsed["subs"]  # no subtitles typed: bottom one is automatic, top one is chosen
         clip = None
-        if auto_subs and hasattr(self.app, "ai_write"):  # download once so the AI can watch the clip
+        if hasattr(self.app, "ai_write"):  # download once so the AI can watch the clip
             import tempfile
             clip = os.path.join(tempfile.mkdtemp(), "clip" + ext)
             try:
@@ -383,6 +383,9 @@ class StudioBot:
                 "link": info["link"]}
         form.setdefault("name", (info.get("title") or "מוצר")[:60])
         product = {k: info.get(k) for k in ("product_id", "title", "category") if info.get(k)}
+        if not form.get("hook"):
+            self.say(chat_id, "⚠️ לא הצלחתי לכתוב טקסט לטלגרם הפעם (אלי אקספרס/ה-AI לא ענו).\n"
+                              "בתצוגה המקדימה לחץ 🔄 כתוב את הטקסט מחדש, או ✏️ ערוך טלגרם")
         at = int(parsed["at"].timestamp()) if parsed.get("at") else None
 
         if not auto_subs:
@@ -403,7 +406,7 @@ class StudioBot:
                    [{"text": "✏️ אכתוב בעצמי", "callback_data": "pov:own"},
                     {"text": "🚫 בלי כתובית עליונה", "callback_data": "pov:none"}]]
         self.say(chat_id, f"🎬 הכתובית התחתונה (ב-25% האחרונים):\n<b>{publish_escape(form['sub2'])}</b>\n\n"
-                          f"בחר כתובית עליונה (ב-50% הראשונים):\n{lines}", buttons)
+                          f"בחר כתובית עליונה (ב-65% הראשונים):\n{lines}", buttons)
 
     def download_error(self, chat_id: str, e: Exception):
         if str(e) == "big":
@@ -421,7 +424,7 @@ class StudioBot:
             return self.say(chat_id, "⚠️ אין פוסט שמחכה לבחירת כתובית. שלח את הלינקים מחדש")
         form = pending["form"]
         if top:
-            form.update({"sub1": top, "sub1_pos": "top", "sub1_start": "", "sub1_end": "50%"})
+            form.update({"sub1": top, "sub1_pos": "top", "sub1_start": "", "sub1_end": "65%"})
         self.say(chat_id, "⏳ צורב כתוביות ומכין תצוגה מקדימה…")
         threading.Thread(target=self.finish_build, daemon=True, name="build-post",
                          args=(chat_id, pending["vid"], form, pending["product"], pending["ext"], pending["at"])).start()
@@ -448,7 +451,31 @@ class StudioBot:
         if any(j.get("status") in ("running", "done") for j in meta["jobs"].values()):
             return self.say(chat_id, "⚠️ הפוסט כבר התחיל להתפרסם, אי אפשר לכתוב מחדש")
         self.say(chat_id, "✍️ כותב טקסט חדש…")
-        ai = self.app.ai_write(meta.get("product") or {})
+        product = dict(meta.get("product") or {})
+        if not product.get("title") and product.get("product_id"):  # the lookup failed when the post was made
+            try:
+                import aliexpress
+                details = aliexpress.product_details(self.app.load_config()["aliexpress"], product["product_id"])
+                product.update({k: details[k] for k in ("title", "category") if details.get(k)})
+            except Exception as e:  # noqa: BLE001
+                print(f"[bot] product lookup on rewrite failed: {e}", flush=True)
+        clip = None
+        if not product.get("title") and meta.get("source_video"):  # no product data: let the AI watch the clip
+            import tempfile
+            clip = os.path.join(tempfile.mkdtemp(), "clip" + (meta["source_video"].get("ext") or ".mp4"))
+            try:
+                self.fetch_source(meta["source_video"])(clip)
+            except Exception:  # noqa: BLE001
+                clip = None
+        ai = self.app.ai_write(product, video_path=clip)
+        if clip:
+            import shutil
+            shutil.rmtree(os.path.dirname(clip), ignore_errors=True)
+        if product.get("title") and product != meta.get("product"):
+            with self.app._meta_lock:
+                fresh_meta = self.app.load_meta(pid)
+                fresh_meta["product"] = product
+                self.app.save_meta(fresh_meta)
         if not ai:
             return self.say(chat_id, "⚠️ לא הצלחתי לכתוב כרגע. נסה שוב בעוד דקה, או ערוך ידנית")
         with self.app._meta_lock:

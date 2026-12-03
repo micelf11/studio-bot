@@ -153,13 +153,18 @@ def process_url(cfg: dict, url: str) -> dict:
     canonical = f"https://www.aliexpress.com/item/{pid}.html" if pid else url
     info = {}
     if pid:
-        try:
-            info = product_details(cfg, pid)
-            if not info:
-                print(f"[aliexpress] no details returned for product {pid}", flush=True)
-        except AliExpressError as e:
-            print(f"[aliexpress] product details failed for {pid}: {e}", flush=True)
-            info = {}
+        # the API sometimes answers empty or fails for a moment: retry, then try without ship-to/language
+        variants = [cfg, cfg, {**cfg, "ship_to": ""}, {**cfg, "ship_to": "", "language": "EN"}]
+        for attempt, c in enumerate(variants):
+            try:
+                info = product_details(c, pid)
+            except (AliExpressError, requests.RequestException, ValueError) as e:
+                print(f"[aliexpress] product details failed for {pid} (try {attempt + 1}): {e}", flush=True)
+                info = {}
+            if info.get("title"):
+                break
+            print(f"[aliexpress] no details for product {pid} (try {attempt + 1})", flush=True)
+            time.sleep(1.5)
     else:
         print(f"[aliexpress] could not find the product id in {url[:60]}", flush=True)
     link = generate_link(cfg, canonical)

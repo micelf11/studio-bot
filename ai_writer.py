@@ -79,10 +79,14 @@ def pick_model(key: str) -> str | None:
 SUBS_INSTRUCTIONS = """
 
 בנוסף, {seen}הוסף ל-JSON גם:
-  "keyword": "מילה אחת בעברית שקשורה למוצר או לסרטון, קלה להקלדה בתגובה (למשל: שום, סלט, מטען)",
+  "pain": "במשפט אחד: איזו בעיה, טרחה או תסכול יומיומי המוצר הזה פותר",
+  "keyword": "מילה אחת בעברית שקשורה למוצר, קלה להקלדה בתגובה (למשל: שום, סלט, מטען)",
   "pov": ["POV: ...", "POV: ...", "POV: ...", "POV: ...", "POV: ..."]
-חמש אפשרויות שונות לכתובית שתופיע על הסרטון: כל אחת מתחילה ב-"POV: ", ממשיכה בטקסט קליל, קצר ומושך
-(עד 35 תווים) שקשור למה שרואים בסרטון, ומסתיימת באימוג'י אחד מתאים. בלי מרכאות."""
+חמש כתוביות POV לסרטון. קודם תבין מה המוצר ומה הכאב שהוא פותר, ורק מתוך זה תכתוב.
+כל כתובית מתארת רגע אמיתי מנקודת המבט של מי שסבל מהבעיה הזו ועכשיו יש לו את המוצר
+(למשל למתז שמן: "POV: גיליתי איך לא להטביע את הסלט בשמן 🥗"), או את רגע התסכול לפניו.
+אסור משפטים כלליים שמתאימים לכל מוצר. כל אחת מזווית אחרת של אותו כאב.
+כל אחת מתחילה ב-"POV: ", עד 40 תווים אחרי זה, בעברית מדוברת, ומסתיימת באימוג'י אחד מתאים. בלי מרכאות."""
 
 MAX_INLINE_VIDEO = 15 * 1024 * 1024  # Gemini takes inline media up to ~20MB per request
 
@@ -94,7 +98,8 @@ def write(info: dict, key: str | None = None, timeout: float = 90, video_path: s
     Returns {name, hook, benefits, description} (+ keyword and pov: [5 lines] when want_subs) or None.
     With video_path, the model also watches the clip, so the POV lines match what is on screen."""
     key = (key or os.environ.get("GEMINI_API_KEY") or "").strip()
-    if not key or not info.get("title"):
+    has_video = bool(video_path and os.path.exists(video_path))
+    if not key or not (info.get("title") or info.get("title_en") or has_video):
         return None
     model = pick_model(key)
     if not model:
@@ -108,6 +113,10 @@ def write(info: dict, key: str | None = None, timeout: float = 90, video_path: s
         import base64
         with open(video_path, "rb") as f:
             parts.append({"inline_data": {"mime_type": "video/mp4", "data": base64.b64encode(f.read()).decode()}})
+    if not data and not with_video:
+        return None
+    if not data:  # the product lookup failed: the clip is all we have
+        data = "אין נתונים מהחנות. זהה את המוצר מתוך הסרטון המצורף וכתוב עליו."
     prompt = INSTRUCTIONS.format(data=data)
     if want_subs:
         prompt += SUBS_INSTRUCTIONS.format(seen="אחרי שצפית בסרטון המצורף, " if with_video else "")
