@@ -498,7 +498,7 @@ class StudioBot:
             meta = self.app.load_meta(pid)
             meta["form"].update(ai)
             fresh = self.app.make_captions(self.app.load_config(), meta["form"])
-            for key in ("telegram", "whatsapp", "linktree", "dm"):
+            for key in ("telegram", "whatsapp", "linktree", "dm", "instagram"):
                 if key in fresh:
                     meta["captions"][key] = fresh[key]
             self.app.save_meta(meta)

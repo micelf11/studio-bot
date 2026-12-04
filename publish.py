@@ -44,6 +44,10 @@ def build_values(form: dict, bullet: str) -> dict:
         "price": form.get("price", "").strip(),
         "link": form.get("link", "").strip(),
         "keyword": form.get("keyword", "").strip(),
+        # Instagram: two lines about the product + product hashtags (from the AI; simple fallbacks otherwise)
+        "ig_text": form.get("ig_text", "").strip() or form.get("description", "").strip(),
+        "hashtags": form.get("hashtags", "").strip() or (
+            f"#{form['keyword'].strip()}" if form.get("keyword", "").strip() not in ("", "אני") else "#דילים"),
     }
 
 
