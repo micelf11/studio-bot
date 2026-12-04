@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441595,
+ "offset": 325441596,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -383,7 +383,29 @@
     "dm": "היי! 😊 הנה הקישור למתקן סבון אוטומטי למטבח:\nhttps://s.click.aliexpress.com/e/_c3ZOUnUz\n\nמוזמנים לעקוב לעוד מציאות 🙌",
     "linktree": "שוטפים כלים בלי לגעת בסבון 🛍️"
    },
-   "jobs": {},
+   "jobs": {
+    "instagram": {
+     "status": "done",
+     "at": "2026-12-04T09:12:13+00:00",
+     "done_at": "2026-12-04T09:12:49+00:00",
+     "url": "https://www.instagram.com/reel/DghWqtHpoGG/",
+     "error": ""
+    },
+    "telegram": {
+     "status": "done",
+     "at": "2026-12-04T09:12:13+00:00",
+     "done_at": "2026-12-04T09:12:49+00:00",
+     "url": "https://t.me/bestaliexpressil/189",
+     "error": ""
+    },
+    "whatsapp": {
+     "status": "done",
+     "at": "2026-12-04T09:12:13+00:00",
+     "done_at": "2026-12-04T09:12:50+00:00",
+     "url": "",
+     "error": ""
+    }
+   },
    "published": {},
    "video_file_id": "BAACAgQAAxkDAAPzaxH7OBrN9mDU7q0WsljugHgx8h8AAj4mAAKKuZFQFVqw-TbeVws9BA",
    "source_video": {
