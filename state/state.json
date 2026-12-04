@@ -417,16 +417,10 @@
     "title": "מפיץ סבון נוזלי אוטומטי למטבח בנפח 300 מיליליטר, טעינה באמצעות USB, ללא מגע, ידני, קיבולת גבוהה, מפיץ חומר ניקוי לחדר האמבטיה",
     "category": "מתקן חדר אמבטיה"
    }
-  }
- },
- "drafts": {},
- "waiting_time": {},
- "waiting_edit": {},
- "waiting_pov": {
-  "5065070761": {
-   "vid": {
-    "ig_url": "https://www.instagram.com/reel/DbJVmChu_X1/?evlk=dXM3bHRwczJzN2Zp"
-   },
+  },
+  "20261204-141539": {
+   "id": "20261204-141539",
+   "created": "2026-12-04T12:15:42+00:00",
    "form": {
     "name": "מברשת ניקוי עם מתקן סבון",
     "hook": "🧽 מילוי סבון מובנה לשטיפה מהירה",
@@ -438,22 +432,49 @@
     "sub2": "לקבלת קישור תגיבו \"מברשת\"👇",
     "sub2_pos": "bottom",
     "sub2_start": "75%",
-    "sub2_end": ""
+    "sub2_end": "",
+    "sub1": "POV: ככה נראית שטיפת כלים בלי מאמץ מיותר בכלל 💧",
+    "sub1_pos": "top",
+    "sub1_start": "",
+    "sub1_end": "65%"
+   },
+   "source": "telegram",
+   "captions": {
+    "instagram": "לקבלת קישור תגיבו \"מברשת\"👇\nלכל המוצרים כנסו לביו שלי 📱",
+    "telegram": "*🧽 מילוי סבון מובנה לשטיפה מהירה*\n\n✅ מפיץ סבון מובנה בגוף המברשת\n✅ נוח לשטיפת כלים ומחבתות\n✅ כולל מעמד אחסון נוח לשיש\n\nהופך את שטיפת הכלים להרבה יותר קלה ויעילה 🧼\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c4dwFcyp",
+    "whatsapp": "*🧽 מילוי סבון מובנה לשטיפה מהירה*\n\n✅ מפיץ סבון מובנה בגוף המברשת\n✅ נוח לשטיפת כלים ומחבתות\n✅ כולל מעמד אחסון נוח לשיש\n\nהופך את שטיפת הכלים להרבה יותר קלה ויעילה 🧼\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c4dwFcyp",
+    "dm": "היי! 😊 הנה הקישור למברשת ניקוי עם מתקן סבון:\nhttps://s.click.aliexpress.com/e/_c4dwFcyp\n\nמוזמנים לעקוב לעוד מציאות 🙌",
+    "linktree": "מילוי סבון מובנה לשטיפה מהירה 🛍️"
+   },
+   "jobs": {
+    "instagram": {
+     "status": "scheduled",
+     "at": "2026-12-04T12:30:00+00:00"
+    },
+    "telegram": {
+     "status": "scheduled",
+     "at": "2026-12-04T12:30:00+00:00"
+    },
+    "whatsapp": {
+     "status": "scheduled",
+     "at": "2026-12-04T12:30:00+00:00"
+    }
+   },
+   "published": {},
+   "video_file_id": "BAACAgQAAxkDAAIBAAFrEq7vdxze6m3AlpJfqDCIdFEG3wAC0R8AAoq5mVABSnJfcgX1LD0E",
+   "source_video": {
+    "ig_url": "https://www.instagram.com/reel/DbJVmChu_X1/?evlk=dXM3bHRwczJzN2Zp",
+    "ext": ".mp4"
    },
    "product": {
     "product_id": "1005006967490239",
     "title": "מברשת כלים עם מפיץ סבון רב שימושי מברשת סבון למטבח ביתי אוניברסלי מברשת כף יד עם צמיג",
     "category": "Merchandises ביתי"
-   },
-   "ext": ".mp4",
-   "at": 1796387400,
-   "options": [
-    "POV: נמאס לי ללכלך ידיים כל פעם שאני שוטפת את הכלים 🧼",
-    "POV: מצאתי איך לחסוך זמן בשטיפת המחבתות אחרי האוכל 🍳",
-    "POV: הסבון תמיד נגמר לי בספוג בדיוק באמצע שטיפת הכלים 🧽",
-    "POV: סוף סוף יש לי פתרון נקי ומסודר לסבון ליד הכיור ✨",
-    "POV: ככה נראית שטיפת כלים בלי מאמץ מיותר בכלל 💧"
-   ]
+   }
   }
- }
+ },
+ "drafts": {},
+ "waiting_time": {},
+ "waiting_edit": {},
+ "waiting_pov": {}
 }
