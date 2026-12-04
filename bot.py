@@ -450,6 +450,8 @@ class StudioBot:
             meta = self.app.load_meta(meta["id"])
             meta["source_video"] = {**{k: vid[k] for k in ("file_id", "ig_url") if vid.get(k)}, "ext": ext}
             meta["product"] = product
+            if at:  # the time from the message: scheduled as soon as the preview is out (also after a re-make)
+                meta["planned_at"] = datetime.fromtimestamp(at, TZ).isoformat(timespec="seconds")
             self.app.save_meta(meta)
         try:
             self.send_preview(chat_id, meta, datetime.fromtimestamp(at, TZ) if at else None)
@@ -554,7 +556,15 @@ class StudioBot:
             raise BotError(f"שליחת הסרטון לטלגרם נכשלה: {error}")
         if hasattr(self.app, "on_preview_sent"):  # cloud: keep Telegram's copy of the finished video
             self.app.on_preview_sent(pid, sent)
-        self.send_actions(chat_id, meta, at)
+        with self.app._meta_lock:
+            fresh = self.app.load_meta(pid)
+            planned = fresh.pop("planned_at", "") or ""
+            if planned:
+                self.app.save_meta(fresh)
+        if planned and not fresh["jobs"]:  # a time came with the links: schedule it right away
+            self.schedule(chat_id, pid, self.app.parse_iso(planned))
+            fresh = self.app.load_meta(pid)
+        self.send_actions(chat_id, fresh)
 
     def scheduled_at(self, meta: dict) -> datetime | None:
         ats = [j["at"] for j in meta["jobs"].values() if j.get("status") == "scheduled" and j.get("at")]
