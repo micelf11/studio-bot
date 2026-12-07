@@ -545,36 +545,10 @@
     "title": "3 יחידות קולבים מתקפלים עם 9 חורים לבגדים, מפלסטיק עמיד, חוסך מקום, ארגונית לארון הבגדים בבית",
     "category": "בית מחסן & ארגון"
    }
-  }
- },
- "drafts": {},
- "waiting_time": {},
- "waiting_edit": {},
- "waiting_pov": {
-  "5065070761": {
-   "vid": {
-    "duration": 32,
-    "width": 720,
-    "height": 1280,
-    "mime_type": "video/mp4",
-    "thumbnail": {
-     "file_id": "AAMCBAADGQEAAgEZaxYsOexx54e5begGwC4XxU5aRJgAAu4hAAJwCrlQinsDMBV9CCIBAAdtAAM9BA",
-     "file_unique_id": "AQAD7iEAAnAKuVBy",
-     "file_size": 13731,
-     "width": 180,
-     "height": 320
-    },
-    "thumb": {
-     "file_id": "AAMCBAADGQEAAgEZaxYsOexx54e5begGwC4XxU5aRJgAAu4hAAJwCrlQinsDMBV9CCIBAAdtAAM9BA",
-     "file_unique_id": "AQAD7iEAAnAKuVBy",
-     "file_size": 13731,
-     "width": 180,
-     "height": 320
-    },
-    "file_id": "BAACAgQAAxkBAAIBGWsWLDnsceeHuW3oBsAuF8VOWkSYAALuIQACcAq5UIp7AzAVfQgiPQQ",
-    "file_unique_id": "AgAD7iEAAnAKuVA",
-    "file_size": 5348913
-   },
+  },
+  "20261207-054755": {
+   "id": "20261207-054755",
+   "created": "2026-12-07T03:48:04+00:00",
    "form": {
     "name": "מגב טלסקופי נייד למראות רכב",
     "hook": "🚗 נמאס לנסוע עם מראות רטובות ומלאות ערפל?",
@@ -588,22 +562,49 @@
     "sub2": "לקבלת קישור תגיבו \"מגב\"👇",
     "sub2_pos": "bottom",
     "sub2_start": "75%",
-    "sub2_end": ""
+    "sub2_end": "",
+    "sub1": "POV: גיליתי איך לנקות את המראה בלי לצאת מהאוטו ✨",
+    "sub1_pos": "top",
+    "sub1_start": "",
+    "sub1_end": "65%"
+   },
+   "source": "telegram",
+   "captions": {
+    "instagram": "תגיבו \"מגב\" ואשלח לכם קישור+קוד קופון בפרטי👇🎁\n⚠️(שימו לב: אם אתם לא עוקבים אחרינו, ההודעות יגיעו לתיבת הבקשות או הבקשות המוסתרות. מומלץ לעקוב ואז להגיב כדי לקבל את הלינק.)\nמנקים את המראות בלי לצאת מהאוטו החמים 🪞\nרואים את הדרך בברור גם כשיורד גשם שוטף 💧\n\n#אליאקספרס #מציאותמעליאקספרס #רכב #אביזריםלרכב #נהיגהבטוחה",
+    "telegram": "*🚗 נמאס לנסוע עם מראות רטובות ומלאות ערפל?*\n\n✅ ידית טלסקופית מתכווננת בקלות\n✅ ראש מגב יעיל לניקוי מים\n✅ עיצוב קומפקטי שנכנס לתא הכפפות\n\nפתרון מושלם לניקוי מראות הרכב בימי גשם וערפל 🌧️\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c38HltGh",
+    "whatsapp": "*🚗 נמאס לנסוע עם מראות רטובות ומלאות ערפל?*\n\n✅ ידית טלסקופית מתכווננת בקלות\n✅ ראש מגב יעיל לניקוי מים\n✅ עיצוב קומפקטי שנכנס לתא הכפפות\n\nפתרון מושלם לניקוי מראות הרכב בימי גשם וערפל 🌧️\n\n*להזמנה* 👇👇\nhttps://s.click.aliexpress.com/e/_c38HltGh",
+    "dm": "היי! 😊 הנה הקישור למגב טלסקופי נייד למראות רכב:\nhttps://s.click.aliexpress.com/e/_c38HltGh\n\nמוזמנים לעקוב לעוד מציאות 🙌",
+    "linktree": "נמאס לנסוע עם מראות רטובות ומלאות ערפל? 🛍️"
+   },
+   "jobs": {
+    "instagram": {
+     "status": "scheduled",
+     "at": "2026-12-07T07:30:00+00:00"
+    },
+    "telegram": {
+     "status": "scheduled",
+     "at": "2026-12-07T07:30:00+00:00"
+    },
+    "whatsapp": {
+     "status": "scheduled",
+     "at": "2026-12-07T07:30:00+00:00"
+    }
+   },
+   "published": {},
+   "video_file_id": "BAACAgQAAxkDAAIBHWsWLHbf47k6uTwyRJWOYZAlMcfQAAJLXAACUNKwUGnZgphAy0d5PQQ",
+   "source_video": {
+    "file_id": "BAACAgQAAxkBAAIBGWsWLDnsceeHuW3oBsAuF8VOWkSYAALuIQACcAq5UIp7AzAVfQgiPQQ",
+    "ext": ".mp4"
    },
    "product": {
     "product_id": "1005011556918497",
     "title": "מגב טלסקופי נייד לניקוי שמשות רכב - כלי ניקוי לרכב (יחידה אחת)",
     "category": "רכב לשטוף ותחזוקה"
-   },
-   "ext": ".mp4",
-   "at": 1796628600,
-   "options": [
-    "POV: מנסים לנגב את המראה בגשם בלי לפתוח חלון 🌧️",
-    "POV: לא רואים כלום במראות בבוקר קר וערפילי 🌫️",
-    "POV: נמתחים בכל הכוח כדי להגיע למראה הרחוקה 🪞",
-    "POV: גיליתי איך לנקות את המראה בלי לצאת מהאוטו ✨",
-    "POV: נוהגים בגשם עם מראות צלולות ונקיות לגמרי 🚗"
-   ]
+   }
   }
- }
+ },
+ "drafts": {},
+ "waiting_time": {},
+ "waiting_edit": {},
+ "waiting_pov": {}
 }
