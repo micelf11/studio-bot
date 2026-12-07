@@ -1,6 +1,6 @@
 {
  "owner_chat_id": "5065070761",
- "offset": 325441602,
+ "offset": 325441603,
  "posts": {
   "20261128-173409": {
    "id": "20261128-173409",
@@ -550,5 +550,60 @@
  "drafts": {},
  "waiting_time": {},
  "waiting_edit": {},
- "waiting_pov": {}
+ "waiting_pov": {
+  "5065070761": {
+   "vid": {
+    "duration": 32,
+    "width": 720,
+    "height": 1280,
+    "mime_type": "video/mp4",
+    "thumbnail": {
+     "file_id": "AAMCBAADGQEAAgEZaxYsOexx54e5begGwC4XxU5aRJgAAu4hAAJwCrlQinsDMBV9CCIBAAdtAAM9BA",
+     "file_unique_id": "AQAD7iEAAnAKuVBy",
+     "file_size": 13731,
+     "width": 180,
+     "height": 320
+    },
+    "thumb": {
+     "file_id": "AAMCBAADGQEAAgEZaxYsOexx54e5begGwC4XxU5aRJgAAu4hAAJwCrlQinsDMBV9CCIBAAdtAAM9BA",
+     "file_unique_id": "AQAD7iEAAnAKuVBy",
+     "file_size": 13731,
+     "width": 180,
+     "height": 320
+    },
+    "file_id": "BAACAgQAAxkBAAIBGWsWLDnsceeHuW3oBsAuF8VOWkSYAALuIQACcAq5UIp7AzAVfQgiPQQ",
+    "file_unique_id": "AgAD7iEAAnAKuVA",
+    "file_size": 5348913
+   },
+   "form": {
+    "name": "מגב טלסקופי נייד למראות רכב",
+    "hook": "🚗 נמאס לנסוע עם מראות רטובות ומלאות ערפל?",
+    "benefits": "ידית טלסקופית מתכווננת בקלות\nראש מגב יעיל לניקוי מים\nעיצוב קומפקטי שנכנס לתא הכפפות",
+    "description": "פתרון מושלם לניקוי מראות הרכב בימי גשם וערפל 🌧️",
+    "price": "",
+    "ig_text": "מנקים את המראות בלי לצאת מהאוטו החמים 🪞\nרואים את הדרך בברור גם כשיורד גשם שוטף 💧",
+    "hashtags": "#רכב #אביזריםלרכב #נהיגהבטוחה",
+    "keyword": "מגב",
+    "link": "https://s.click.aliexpress.com/e/_c38HltGh",
+    "sub2": "לקבלת קישור תגיבו \"מגב\"👇",
+    "sub2_pos": "bottom",
+    "sub2_start": "75%",
+    "sub2_end": ""
+   },
+   "product": {
+    "product_id": "1005011556918497",
+    "title": "מגב טלסקופי נייד לניקוי שמשות רכב - כלי ניקוי לרכב (יחידה אחת)",
+    "category": "רכב לשטוף ותחזוקה"
+   },
+   "ext": ".mp4",
+   "at": 1796628600,
+   "options": [
+    "POV: מנסים לנגב את המראה בגשם בלי לפתוח חלון 🌧️",
+    "POV: לא רואים כלום במראות בבוקר קר וערפילי 🌫️",
+    "POV: נמתחים בכל הכוח כדי להגיע למראה הרחוקה 🪞",
+    "POV: גיליתי איך לנקות את המראה בלי לצאת מהאוטו ✨",
+    "POV: נוהגים בגשם עם מראות צלולות ונקיות לגמרי 🚗"
+   ]
+  }
+ }
 }
