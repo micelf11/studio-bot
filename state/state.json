@@ -643,16 +643,25 @@
    },
    "jobs": {
     "instagram": {
-     "status": "scheduled",
-     "at": "2026-12-07T12:00:00+00:00"
+     "status": "done",
+     "at": "2026-12-07T12:00:00+00:00",
+     "done_at": "2026-12-07T12:00:55+00:00",
+     "url": "https://www.instagram.com/reel/DgpYSE4IXEm/",
+     "error": ""
     },
     "telegram": {
-     "status": "scheduled",
-     "at": "2026-12-07T12:00:00+00:00"
+     "status": "done",
+     "at": "2026-12-07T12:00:00+00:00",
+     "done_at": "2026-12-07T12:00:56+00:00",
+     "url": "https://t.me/bestaliexpressil/193",
+     "error": ""
     },
     "whatsapp": {
-     "status": "scheduled",
-     "at": "2026-12-07T12:00:00+00:00"
+     "status": "done",
+     "at": "2026-12-07T12:00:00+00:00",
+     "done_at": "2026-12-07T12:00:58+00:00",
+     "url": "",
+     "error": ""
     }
    },
    "published": {},
